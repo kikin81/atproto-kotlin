@@ -17,6 +17,14 @@ import kotlinx.serialization.Serializable
  * hydration completes (or its bounded retry budget exhausts) the session
  * is re-persisted with whatever values resolved. The login flow always
  * populates all three eagerly.
+ *
+ * Equality is structural over every field, the DPoP keys by content. It
+ * must stay that way: stores routinely skip a write whose value equals the
+ * stored one (AndroidX DataStore's `updateData` does), and this library
+ * re-saves sessions that differ only in fields other than the tokens: the
+ * signup flow's hydrated [did]/[handle]/[pdsUrl], [refreshInDoubt], and the
+ * DPoP nonces. An equality that ignored those fields made such stores drop
+ * every one of those writes.
  */
 @Serializable
 data class OAuthSession(
@@ -60,13 +68,51 @@ data class OAuthSession(
      */
     val refreshInDoubt: Boolean = false,
 ) {
+    // Overridden only because a data class compares ByteArray fields by
+    // reference; every field takes part, the keys by content. See the class
+    // KDoc for why a partial equality here loses writes.
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is OAuthSession) return false
-        return did == other.did && accessToken == other.accessToken
+        return accessToken == other.accessToken &&
+            refreshToken == other.refreshToken &&
+            did == other.did &&
+            handle == other.handle &&
+            pdsUrl == other.pdsUrl &&
+            tokenEndpoint == other.tokenEndpoint &&
+            revocationEndpoint == other.revocationEndpoint &&
+            clientId == other.clientId &&
+            dpopPrivateKey.contentEquals(other.dpopPrivateKey) &&
+            dpopPublicKey.contentEquals(other.dpopPublicKey) &&
+            authServerNonce == other.authServerNonce &&
+            clockOffsetSeconds == other.clockOffsetSeconds &&
+            pdsNonce == other.pdsNonce &&
+            issuer == other.issuer &&
+            clientAuthKid == other.clientAuthKid &&
+            clientAuthMethod == other.clientAuthMethod &&
+            refreshInDoubt == other.refreshInDoubt
     }
 
-    override fun hashCode(): Int = (did?.hashCode() ?: 0) * 31 + accessToken.hashCode()
+    override fun hashCode(): Int {
+        var result = accessToken.hashCode()
+        result = 31 * result + refreshToken.hashCode()
+        result = 31 * result + (did?.hashCode() ?: 0)
+        result = 31 * result + (handle?.hashCode() ?: 0)
+        result = 31 * result + (pdsUrl?.hashCode() ?: 0)
+        result = 31 * result + tokenEndpoint.hashCode()
+        result = 31 * result + (revocationEndpoint?.hashCode() ?: 0)
+        result = 31 * result + (clientId?.hashCode() ?: 0)
+        result = 31 * result + dpopPrivateKey.contentHashCode()
+        result = 31 * result + dpopPublicKey.contentHashCode()
+        result = 31 * result + (authServerNonce?.hashCode() ?: 0)
+        result = 31 * result + clockOffsetSeconds.hashCode()
+        result = 31 * result + (pdsNonce?.hashCode() ?: 0)
+        result = 31 * result + (issuer?.hashCode() ?: 0)
+        result = 31 * result + (clientAuthKid?.hashCode() ?: 0)
+        result = 31 * result + (clientAuthMethod?.hashCode() ?: 0)
+        result = 31 * result + refreshInDoubt.hashCode()
+        return result
+    }
 }
 
 /**
