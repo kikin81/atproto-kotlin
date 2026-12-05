@@ -30,6 +30,11 @@ import kotlinx.serialization.json.encodeToJsonElement
  * Auth is attached via a pluggable [AuthProvider], never as a field on
  * request DTOs. Override per-call with the `auth` parameter.
  *
+ * Every call also takes `headers`: extra request headers for that call only
+ * (e.g. Bluesky's `x-atproto-bsky-topics`), sent on the first attempt and on
+ * the auth retry. `Authorization`, `DPoP` and `atproto-proxy` are refused
+ * there, as the `auth` and `proxy` parameters own them.
+ *
  * @param baseUrl Root URL of the PDS / AppView, e.g. `https://bsky.social`.
  *   No trailing `/xrpc` — the client appends it.
  * @param errorListener Told about every call that finally fails with an
@@ -53,25 +58,29 @@ public class XrpcClient(
         errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
         auth: AuthProvider? = null,
         proxy: String? = null,
+        headers: Map<String, String> = emptyMap(),
     ): R {
+        requireNoReservedHeaders(headers)
         val provider = auth ?: authProvider
         var sentAuthHeaders = emptyMap<String, String>()
         val response = httpClient.get("$baseUrl/xrpc/$nsid") {
             appendQueryParams(params, paramsSerializer)
             sentAuthHeaders = applyAuth(provider)
             applyProxy(proxy)
+            applyHeaders(headers)
         }
         // On a 401 the auth provider gets one chance to recover (a new DPoP
         // nonce, a token refresh) before a single retry. It is told what auth
         // this request carried: by now the provider may hold newer credentials
         // than the ones the server rejected.
         if (response.status == HttpStatusCode.Unauthorized) {
-            val headers = response.headers.entries().associate { it.key to it.value.first() }
-            if (provider.onUnauthorized(headers, sentAuthHeaders)) {
+            val responseHeaders = response.headers.entries().associate { it.key to it.value.first() }
+            if (provider.onUnauthorized(responseHeaders, sentAuthHeaders)) {
                 val retry = httpClient.get("$baseUrl/xrpc/$nsid") {
                     appendQueryParams(params, paramsSerializer)
                     applyAuth(provider)
                     applyProxy(proxy)
+                    applyHeaders(headers)
                 }
                 return handle(nsid, retry, responseSerializer, errorMapper)
             }
@@ -90,6 +99,7 @@ public class XrpcClient(
         errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
         auth: AuthProvider? = null,
         proxy: String? = null,
+        headers: Map<String, String> = emptyMap(),
     ): R = executeProcedure(
         nsid = nsid,
         params = params,
@@ -98,6 +108,7 @@ public class XrpcClient(
         errorMapper = errorMapper,
         auth = auth,
         proxy = proxy,
+        headers = headers,
     ) {
         contentType(ContentType.parse(encoding))
         setBody(json.encodeToString(inputSerializer, input))
@@ -114,6 +125,7 @@ public class XrpcClient(
         errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
         auth: AuthProvider? = null,
         proxy: String? = null,
+        headers: Map<String, String> = emptyMap(),
     ): R = executeProcedure(
         nsid = nsid,
         params = params,
@@ -122,6 +134,7 @@ public class XrpcClient(
         errorMapper = errorMapper,
         auth = auth,
         proxy = proxy,
+        headers = headers,
         body = {},
     )
 
@@ -145,6 +158,7 @@ public class XrpcClient(
         errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
         auth: AuthProvider? = null,
         proxy: String? = null,
+        headers: Map<String, String> = emptyMap(),
     ): R = executeProcedure(
         nsid = nsid,
         params = params,
@@ -153,10 +167,69 @@ public class XrpcClient(
         errorMapper = errorMapper,
         auth = auth,
         proxy = proxy,
+        headers = headers,
     ) {
         contentType(inputContentType)
         setBody(input)
     }
+
+    // Binary compatibility: the signatures from before `headers` was added, so
+    // code compiled against an older runtime keeps linking. Hidden from source.
+
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public suspend fun <P, R> query(
+        nsid: String,
+        params: P,
+        paramsSerializer: KSerializer<P>,
+        responseSerializer: KSerializer<R>,
+        errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
+        auth: AuthProvider? = null,
+        proxy: String? = null,
+    ): R = query(nsid, params, paramsSerializer, responseSerializer, errorMapper, auth, proxy, emptyMap())
+
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public suspend fun <P, I, R> procedure(
+        nsid: String,
+        params: P,
+        paramsSerializer: KSerializer<P>,
+        input: I,
+        inputSerializer: KSerializer<I>,
+        responseSerializer: KSerializer<R>,
+        encoding: String = ContentType.Application.Json.toString(),
+        errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
+        auth: AuthProvider? = null,
+        proxy: String? = null,
+    ): R = procedure(
+        nsid, params, paramsSerializer, input, inputSerializer, responseSerializer,
+        encoding, errorMapper, auth, proxy, emptyMap(),
+    )
+
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public suspend fun <P, R> procedure(
+        nsid: String,
+        params: P,
+        paramsSerializer: KSerializer<P>,
+        responseSerializer: KSerializer<R>,
+        errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
+        auth: AuthProvider? = null,
+        proxy: String? = null,
+    ): R = procedure(nsid, params, paramsSerializer, responseSerializer, errorMapper, auth, proxy, emptyMap())
+
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public suspend fun <P, R> procedure(
+        nsid: String,
+        params: P,
+        paramsSerializer: KSerializer<P>,
+        input: ByteArray,
+        inputContentType: ContentType,
+        responseSerializer: KSerializer<R>,
+        errorMapper: XrpcErrorMapper = DefaultXrpcErrorMapper,
+        auth: AuthProvider? = null,
+        proxy: String? = null,
+    ): R = procedure(
+        nsid, params, paramsSerializer, input, inputContentType, responseSerializer,
+        errorMapper, auth, proxy, emptyMap(),
+    )
 
     private suspend fun <P, R> executeProcedure(
         nsid: String,
@@ -166,23 +239,27 @@ public class XrpcClient(
         errorMapper: XrpcErrorMapper,
         auth: AuthProvider?,
         proxy: String?,
+        headers: Map<String, String>,
         body: HttpRequestBuilder.() -> Unit,
     ): R {
+        requireNoReservedHeaders(headers)
         val provider = auth ?: authProvider
         var sentAuthHeaders = emptyMap<String, String>()
         val response = httpClient.post("$baseUrl/xrpc/$nsid") {
             appendQueryParams(params, paramsSerializer)
             sentAuthHeaders = applyAuth(provider)
             applyProxy(proxy)
+            applyHeaders(headers)
             body()
         }
         if (response.status == HttpStatusCode.Unauthorized) {
-            val headers = response.headers.entries().associate { it.key to it.value.first() }
-            if (provider.onUnauthorized(headers, sentAuthHeaders)) {
+            val responseHeaders = response.headers.entries().associate { it.key to it.value.first() }
+            if (provider.onUnauthorized(responseHeaders, sentAuthHeaders)) {
                 val retry = httpClient.post("$baseUrl/xrpc/$nsid") {
                     appendQueryParams(params, paramsSerializer)
                     applyAuth(provider)
                     applyProxy(proxy)
+                    applyHeaders(headers)
                     body()
                 }
                 return handle(nsid, retry, responseSerializer, errorMapper)
@@ -239,6 +316,19 @@ public class XrpcClient(
         return headers
     }
 
+    private fun HttpRequestBuilder.applyHeaders(headers: Map<String, String>) {
+        for ((name, value) in headers) {
+            header(name, value)
+        }
+    }
+
+    private fun requireNoReservedHeaders(headers: Map<String, String>) {
+        val reserved = headers.keys.filter { it.lowercase() in RESERVED_HEADERS }
+        require(reserved.isEmpty()) {
+            "Headers $reserved are set by XrpcClient itself; use the auth or proxy parameter instead."
+        }
+    }
+
     private fun HttpRequestBuilder.applyProxy(proxy: String?) {
         if (proxy != null) {
             header("atproto-proxy", proxy)
@@ -292,6 +382,9 @@ public class XrpcClient(
     }
 
     public companion object {
+        /** Header names owned by [applyAuth] and [applyProxy]; lower-case. */
+        private val RESERVED_HEADERS = setOf("authorization", "dpop", "atproto-proxy")
+
         /**
          * Default JSON configuration. `explicitNulls = true` is required for
          * `AtField` three-state semantics; `ignoreUnknownKeys = true` lets the
