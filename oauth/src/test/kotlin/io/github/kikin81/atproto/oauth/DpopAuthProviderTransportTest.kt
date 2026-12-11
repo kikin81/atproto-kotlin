@@ -102,7 +102,10 @@ class DpopAuthProviderTransportTest {
         )
         store.session = initial
         val transport = ScriptedTransport(store, tracksRefreshOutcome, script.toMutableList())
-        val provider = DpopAuthProvider(initial, signer, store, transport)
+        // These tests script one attempt straight after another to see what
+        // each tells the transport. The wait between attempts is not their
+        // subject (DpopAuthProviderRefreshCooldownTest), so there is none.
+        val provider = DpopAuthProvider(initial, signer, store, transport, refreshCooldown = RefreshCooldown.None)
         return Fixture(provider, store, transport, signer)
     }
 

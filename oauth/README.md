@@ -43,7 +43,10 @@ FeedService(client).getTimeline()
 5. **Authenticated requests**: `createClient()` returns an `XrpcClient` with
    a `DpopAuthProvider` that attaches `Authorization: DPoP <token>` +
    `DPoP: <proof>` headers on every request. DPoP nonce rotation and token
-   refresh happen transparently.
+   refresh happen transparently. A refresh that fails without ending the
+   session throws the retryable `OAuthRefreshFailedException`, and is not
+   tried again for a short `RefreshCooldown` (2 s, doubling up to 30 s while
+   it keeps failing): requests answered 401 in that time fail at once.
 
 ## Client metadata
 
@@ -300,6 +303,7 @@ oauth/src/main/kotlin/io/github/kikin81/atproto/oauth/
 ├── DpopAuthProvider.kt     # AuthProvider impl: DPoP headers + transparent refresh
 ├── OAuthSession.kt         # Serializable session + OAuthSessionStore interface
 ├── TokenEndpointTransport.kt # How PAR, token and revoke requests reach the server (direct by default)
+├── RefreshCooldown.kt      # How long a failed refresh holds back the next attempt
 ├── Pkce.kt                 # PKCE S256 verifier + challenge generation
 └── OAuthExceptions.kt      # OAuthException, OAuthSessionExpiredException, etc.
 ```
