@@ -19,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.time.Duration
+import kotlin.time.TimeMark
 
 /**
  * [AuthProvider] implementation that attaches DPoP proof-of-possession
@@ -43,7 +45,10 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - Otherwise (network error, 5xx/429, unparseable/captive-portal body, or any
  *   non-`invalid_grant` error) → throws the retryable
  *   [OAuthRefreshFailedException] and LEAVES THE SESSION INTACT, so a flaky
- *   connection can't sign the user out
+ *   connection can't sign the user out. The next refresh then waits for a
+ *   [RefreshCooldown]; a 401 that asks for one meanwhile throws the same
+ *   exception without sending anything, so a burst of rejected requests
+ *   costs one token request and not one each
  *
  * Refresh operations are serialized with one [Mutex] per account (DID),
  * shared by every provider in the process, so two clients built from the
@@ -87,6 +92,12 @@ class DpopAuthProvider(
      * be rejected as reuse (`invalid_grant`).
      */
     private val onPersistFailure: (Throwable) -> Unit = {},
+    /**
+     * How long to hold back the next refresh after one failed without ending
+     * the session. Requests answered 401 meanwhile fail at once with
+     * [OAuthRefreshFailedException]. See [RefreshCooldown].
+     */
+    private val refreshCooldown: RefreshCooldown = RefreshCooldown(),
 ) : AuthProvider {
 
     /**
@@ -102,6 +113,7 @@ class DpopAuthProvider(
         refreshClient: HttpClient,
         json: Json = Json { ignoreUnknownKeys = true },
         onPersistFailure: (Throwable) -> Unit = {},
+        refreshCooldown: RefreshCooldown = RefreshCooldown(),
     ) : this(
         session = session,
         signer = signer,
@@ -109,7 +121,28 @@ class DpopAuthProvider(
         refreshTransport = DirectTokenEndpointTransport(refreshClient),
         json = json,
         onPersistFailure = onPersistFailure,
+        refreshCooldown = refreshCooldown,
     )
+
+    @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
+    constructor(
+        session: OAuthSession,
+        signer: DpopSigner,
+        sessionStore: OAuthSessionStore,
+        refreshTransport: TokenEndpointTransport,
+        json: Json = Json { ignoreUnknownKeys = true },
+        onPersistFailure: (Throwable) -> Unit = {},
+    ) : this(session, signer, sessionStore, refreshTransport, json, onPersistFailure, RefreshCooldown())
+
+    @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
+    constructor(
+        session: OAuthSession,
+        signer: DpopSigner,
+        sessionStore: OAuthSessionStore,
+        refreshClient: HttpClient,
+        json: Json = Json { ignoreUnknownKeys = true },
+        onPersistFailure: (Throwable) -> Unit = {},
+    ) : this(session, signer, sessionStore, refreshClient, json, onPersistFailure, RefreshCooldown())
 
     // A signup session can lack a DID until resolution completes; with no
     // account key to share, it keeps a lock of its own.
@@ -128,6 +161,13 @@ class DpopAuthProvider(
      * later nonce rotation re-saves the dead session over the cleared store.
      */
     private var sessionTerminallyExpired = false
+
+    /**
+     * The last refresh that failed without ending the session, until a refresh
+     * succeeds. `null` when there is none. Written and read under
+     * [refreshMutex].
+     */
+    private var failedRefresh: FailedRefresh? = null
 
     @Volatile
     private var pdsNonce: String? = session.pdsNonce
@@ -278,7 +318,7 @@ class DpopAuthProvider(
      * auth server's reuse detection and revokes the entire session
      * (`invalid_grant`), so every avoidable rotation is a logout risk avoided.
      *
-     * Inside the lock, two checks run before any network call:
+     * Inside the lock, three checks run before any network call:
      * 1. **In-flight dedup** — if the in-memory tokens changed while this
      *    caller waited on the mutex, a prior waiter already rotated; adopt
      *    that result and skip the redundant POST.
@@ -286,6 +326,9 @@ class DpopAuthProvider(
      *    session (same DID) with a different refresh token, another provider
      *    instance already rotated. Adopt the stored session instead of
      *    replaying this instance's now-consumed token.
+     * 3. **Cooldown** — if the last attempt with this refresh token failed
+     *    and its [RefreshCooldown] is still running, fail the same way
+     *    without sending. See [throwIfCoolingDown].
      */
     private suspend fun refreshTokensSingleFlight(
         observedAccessToken: String,
@@ -308,6 +351,8 @@ class DpopAuthProvider(
                 return true
             }
 
+            throwIfCoolingDown()
+
             // NonCancellable from here down, and NOT a line earlier. Everything
             // above is either a cheap local check or a wait on the mutex, where
             // a cancelled caller has caused no server-side effect and should be
@@ -322,8 +367,54 @@ class DpopAuthProvider(
             // Bounded by the refresh client's request timeout, not by
             // withTimeout: a timeout wrapper here would reintroduce the very
             // cancellation this exists to prevent. See [refreshTransport].
-            return withContext(NonCancellable) { refreshTokens() }
+            return withContext(NonCancellable) { refreshTokensOrStartCooldown() }
         }
+    }
+
+    /**
+     * MUST be called with [refreshMutex] held. Throws the retryable error
+     * without sending anything while the cooldown that followed a failed
+     * refresh is running. The requests that waited on the mutex behind that
+     * refresh arrive here too, so they share its failure, as they would have
+     * shared a rotation.
+     *
+     * The cooldown belongs to the refresh token that failed. A session with a
+     * different one (adopted from the store, or signed in again) is not held
+     * back by it.
+     */
+    private fun throwIfCoolingDown() {
+        val failed = failedRefresh?.takeIf { it.refreshToken == session.refreshToken } ?: return
+        val remaining = failed.cooldown - failed.at.elapsedNow()
+        if (!remaining.isPositive()) return
+        throw OAuthRefreshFailedException(
+            "Refresh not retried for another $remaining, because the last attempt failed: ${failed.cause.message}",
+            failed.cause,
+        )
+    }
+
+    /**
+     * MUST be called with [refreshMutex] held. Runs [refreshTokens] and
+     * remembers a failure that leaves the session intact, so the next attempt
+     * waits for [refreshCooldown]. Which errors end the session is decided in
+     * [failRefresh] alone, not here.
+     */
+    private suspend fun refreshTokensOrStartCooldown(): Boolean {
+        val refreshToken = session.refreshToken
+        val refreshed = try {
+            refreshTokens()
+        } catch (e: OAuthRefreshFailedException) {
+            val failuresInARow = 1 + (failedRefresh?.takeIf { it.refreshToken == refreshToken }?.failuresInARow ?: 0)
+            failedRefresh = FailedRefresh(
+                refreshToken = refreshToken,
+                cause = e,
+                at = refreshCooldown.timeSource.markNow(),
+                cooldown = refreshCooldown.after(failuresInARow),
+                failuresInARow = failuresInARow,
+            )
+            throw e
+        }
+        failedRefresh = null
+        return refreshed
     }
 
     /**
@@ -679,6 +770,16 @@ private object RefreshLocks {
 
     fun forDid(did: String): Mutex = locks.computeIfAbsent(did) { Mutex() }
 }
+
+/** A refresh that failed without ending the session, and how long the next one waits because of it. */
+private class FailedRefresh(
+    val refreshToken: String,
+    val cause: OAuthRefreshFailedException,
+    val at: TimeMark,
+    val cooldown: Duration,
+    val failuresInARow: Int,
+)
+
 private const val TERMINAL_MESSAGE = "Refresh token revoked (invalid_grant) — terminal for this session"
 
 @Serializable
