@@ -84,16 +84,18 @@ public final class io/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide
 public final class io/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref : io/github/kikin81/atproto/app/bsky/actor/GetPreferencesResponsePreferencesUnion, io/github/kikin81/atproto/app/bsky/actor/PutPreferencesRequestPreferencesUnion {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref$Companion;
 	public fun <init> ()V
-	public fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;)V
-	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;
 	public final fun component2 ()Ljava/lang/Boolean;
-	public final fun component3 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/Boolean;
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;)Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;
-	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;)Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/actor/BskyAppStatePref;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActiveProgressGuide ()Lio/github/kikin81/atproto/app/bsky/actor/BskyAppProgressGuide;
+	public final fun getHidePostViewCounts ()Ljava/lang/Boolean;
 	public final fun getNuxs ()Ljava/util/List;
 	public final fun getQueuedNudges ()Ljava/util/List;
 	public fun hashCode ()I
@@ -3739,8 +3741,8 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftInput$Companion
 
 public final class io/github/kikin81/atproto/app/bsky/draft/DraftPost {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/draft/DraftPost$Companion;
-	public fun <init> (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;)V
+	public synthetic fun <init> (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;
 	public final fun component3 ()Ljava/util/List;
@@ -3748,8 +3750,9 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftPost {
 	public final fun component5 ()Ljava/util/List;
 	public final fun component6 ()Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;
 	public final fun component7 ()Ljava/lang/String;
-	public final fun copy (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;
-	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;
+	public final fun component8 ()Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;
+	public final fun copy (Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPost;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEmbedExternals ()Ljava/util/List;
 	public final fun getEmbedGallery ()Lio/github/kikin81/atproto/app/bsky/draft/DraftEmbedGallery;
@@ -3758,6 +3761,7 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftPost {
 	public final fun getEmbedVideos ()Ljava/util/List;
 	public final fun getLabels ()Lio/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion;
 	public final fun getText ()Ljava/lang/String;
+	public final fun getTopic ()Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -3779,8 +3783,8 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftPost$Companion 
 
 public final class io/github/kikin81/atproto/app/bsky/draft/DraftPostInput {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput$Companion;
-	public fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;)V
-	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component2 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component3 ()Lio/github/kikin81/atproto/runtime/AtField;
@@ -3788,8 +3792,9 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftPostInput {
 	public final fun component5 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component6 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component7 ()Ljava/lang/String;
-	public final fun copy (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;
-	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;
+	public final fun component8 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun copy (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/draft/DraftPostInput;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEmbedExternals ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun getEmbedGallery ()Lio/github/kikin81/atproto/runtime/AtField;
@@ -3798,6 +3803,7 @@ public final class io/github/kikin81/atproto/app/bsky/draft/DraftPostInput {
 	public final fun getEmbedVideos ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun getLabels ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun getText ()Ljava/lang/String;
+	public final fun getTopic ()Lio/github/kikin81/atproto/runtime/AtField;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -4415,12 +4421,16 @@ public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleP
 public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1-XX8z880 ()Ljava/lang/String;
-	public final fun copy-c7AqoAI (Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;
-	public static synthetic fun copy-c7AqoAI$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3-XX8z880 ()Ljava/lang/String;
+	public final fun copy-X2r3FpA (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;
+	public static synthetic fun copy-X2r3FpA$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticlePublicationViewerState;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKnownSubscriberCount ()Ljava/lang/Long;
+	public final fun getKnownSubscribers ()Ljava/util/List;
 	public final fun getSubscription-XX8z880 ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -4444,12 +4454,16 @@ public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleP
 public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1-XX8z880 ()Ljava/lang/String;
-	public final fun copy-c7AqoAI (Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;
-	public static synthetic fun copy-c7AqoAI$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3-XX8z880 ()Ljava/lang/String;
+	public final fun copy-X2r3FpA (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;
+	public static synthetic fun copy-X2r3FpA$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewArticleViewerState;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKnownLikerCount ()Ljava/lang/Long;
+	public final fun getKnownLikers ()Ljava/util/List;
 	public final fun getLike-XX8z880 ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -4760,12 +4774,16 @@ public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryI
 public final class io/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1-XX8z880 ()Ljava/lang/String;
-	public final fun copy-c7AqoAI (Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;
-	public static synthetic fun copy-c7AqoAI$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3-XX8z880 ()Ljava/lang/String;
+	public final fun copy-X2r3FpA (Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;
+	public static synthetic fun copy-X2r3FpA$default (Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/ExternalViewGalleryViewerState;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKnownLikerCount ()Ljava/lang/Long;
+	public final fun getKnownLikers ()Ljava/util/List;
 	public final fun getLike-XX8z880 ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -5414,26 +5432,28 @@ public final class io/github/kikin81/atproto/app/bsky/embed/RecordViewNotFound$C
 
 public final class io/github/kikin81/atproto/app/bsky/embed/RecordViewRecord : io/github/kikin81/atproto/app/bsky/embed/RecordViewRecordUnion {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord$Companion;
-	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;
 	public final fun component10 ()Ljava/lang/Long;
 	public final fun component11 ()Ljava/lang/Long;
-	public final fun component12-GUXd3rc ()Ljava/lang/String;
-	public final fun component13 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun component12 ()Ljava/lang/Long;
+	public final fun component13-GUXd3rc ()Ljava/lang/String;
+	public final fun component14 ()Lkotlinx/serialization/json/JsonObject;
 	public final fun component2-LVDfoeI ()Ljava/lang/String;
-	public final fun component3 ()Ljava/util/List;
-	public final fun component4-DnBUIck ()Ljava/lang/String;
-	public final fun component5 ()Ljava/util/List;
-	public final fun component6 ()Ljava/lang/Long;
+	public final fun component3-G5DCnlA ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5-DnBUIck ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
 	public final fun component7 ()Ljava/lang/Long;
 	public final fun component8 ()Ljava/lang/Long;
 	public final fun component9 ()Ljava/lang/Long;
-	public final fun copy-AacfIlE (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;
-	public static synthetic fun copy-AacfIlE$default (Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;
+	public final fun copy-Mnh5G3Q (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;
+	public static synthetic fun copy-Mnh5G3Q$default (Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/embed/RecordViewRecord;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAuthor ()Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;
 	public final fun getCid-LVDfoeI ()Ljava/lang/String;
+	public final fun getEditedAt-G5DCnlA ()Ljava/lang/String;
 	public final fun getEmbeds ()Ljava/util/List;
 	public final fun getIndexedAt-DnBUIck ()Ljava/lang/String;
 	public final fun getLabels ()Ljava/util/List;
@@ -7462,9 +7482,10 @@ public final class io/github/kikin81/atproto/app/bsky/feed/NotFoundPost$Companio
 
 public final class io/github/kikin81/atproto/app/bsky/feed/Post {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/feed/Post$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-DnBUIck ()Ljava/lang/String;
+	public final fun component10 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component2 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component3 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component4 ()Lio/github/kikin81/atproto/runtime/AtField;
@@ -7473,8 +7494,8 @@ public final class io/github/kikin81/atproto/app/bsky/feed/Post {
 	public final fun component7 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component8 ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy-nfOqpjM (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/feed/Post;
-	public static synthetic fun copy-nfOqpjM$default (Lio/github/kikin81/atproto/app/bsky/feed/Post;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/Post;
+	public final fun copy-7XoUW74 (Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;)Lio/github/kikin81/atproto/app/bsky/feed/Post;
+	public static synthetic fun copy-7XoUW74$default (Lio/github/kikin81/atproto/app/bsky/feed/Post;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/Post;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCreatedAt-DnBUIck ()Ljava/lang/String;
 	public final fun getEmbed ()Lio/github/kikin81/atproto/runtime/AtField;
@@ -7485,6 +7506,7 @@ public final class io/github/kikin81/atproto/app/bsky/feed/Post {
 	public final fun getReply ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun getTags ()Lio/github/kikin81/atproto/runtime/AtField;
 	public final fun getText ()Ljava/lang/String;
+	public final fun getTopic ()Lio/github/kikin81/atproto/runtime/AtField;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -7673,33 +7695,62 @@ public final class io/github/kikin81/atproto/app/bsky/feed/PostTextSlice$Compani
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/github/kikin81/atproto/app/bsky/feed/PostTopic {
+	public static final field Companion Lio/github/kikin81/atproto/app/bsky/feed/PostTopic$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/app/bsky/feed/PostTopic$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/app/bsky/feed/PostTopic$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/app/bsky/feed/PostTopic;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/app/bsky/feed/PostTopic$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class io/github/kikin81/atproto/app/bsky/feed/PostView : io/github/kikin81/atproto/app/bsky/bookmark/BookmarkViewItemUnion, io/github/kikin81/atproto/app/bsky/feed/ReplyRefParentUnion, io/github/kikin81/atproto/app/bsky/feed/ReplyRefRootUnion, io/github/kikin81/atproto/app/bsky/notification/GetGroupedNotificationsResponseRelatedViewsUnion {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/feed/PostView$Companion;
-	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;
-	public final fun component10 ()Lkotlinx/serialization/json/JsonObject;
-	public final fun component11 ()Ljava/lang/Long;
+	public final fun component10 ()Ljava/lang/Long;
+	public final fun component11 ()Lkotlinx/serialization/json/JsonObject;
 	public final fun component12 ()Ljava/lang/Long;
-	public final fun component13 ()Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;
-	public final fun component14-GUXd3rc ()Ljava/lang/String;
-	public final fun component15 ()Ljava/lang/Long;
-	public final fun component16 ()Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;
+	public final fun component13 ()Ljava/lang/Long;
+	public final fun component14 ()Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;
+	public final fun component15-GUXd3rc ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/Long;
+	public final fun component17 ()Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;
 	public final fun component2 ()Ljava/lang/Long;
 	public final fun component3-LVDfoeI ()Ljava/lang/String;
 	public final fun component4 ()Lkotlinx/serialization/json/JsonObject;
-	public final fun component5 ()Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;
-	public final fun component6-DnBUIck ()Ljava/lang/String;
-	public final fun component7 ()Ljava/util/List;
-	public final fun component8 ()Ljava/lang/Long;
+	public final fun component5-G5DCnlA ()Ljava/lang/String;
+	public final fun component6 ()Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;
+	public final fun component7-DnBUIck ()Ljava/lang/String;
+	public final fun component8 ()Ljava/util/List;
 	public final fun component9 ()Ljava/lang/Long;
-	public final fun copy-RDDBo8k (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;)Lio/github/kikin81/atproto/app/bsky/feed/PostView;
-	public static synthetic fun copy-RDDBo8k$default (Lio/github/kikin81/atproto/app/bsky/feed/PostView;Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/PostView;
+	public final fun copy-tZGXk8g (Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;)Lio/github/kikin81/atproto/app/bsky/feed/PostView;
+	public static synthetic fun copy-tZGXk8g$default (Lio/github/kikin81/atproto/app/bsky/feed/PostView;Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;Ljava/lang/Long;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;Ljava/lang/String;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;Ljava/lang/Long;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ThreadgateView;Ljava/lang/String;Ljava/lang/Long;Lio/github/kikin81/atproto/app/bsky/feed/ViewerState;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/PostView;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAuthor ()Lio/github/kikin81/atproto/app/bsky/actor/ProfileViewBasic;
 	public final fun getBookmarkCount ()Ljava/lang/Long;
 	public final fun getCid-LVDfoeI ()Ljava/lang/String;
 	public final fun getDebug ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getEditedAt-G5DCnlA ()Ljava/lang/String;
 	public final fun getEmbed ()Lio/github/kikin81/atproto/app/bsky/feed/PostViewEmbedUnion;
 	public final fun getIndexedAt-DnBUIck ()Ljava/lang/String;
 	public final fun getLabels ()Ljava/util/List;
@@ -8148,8 +8199,8 @@ public final class io/github/kikin81/atproto/app/bsky/feed/SearchPostsResponse$C
 public final class io/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request {
 	public static final field Companion Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Boolean;
 	public final fun component10 ()Ljava/util/List;
 	public final fun component11 ()Ljava/util/List;
@@ -8170,17 +8221,18 @@ public final class io/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request 
 	public final fun component25 ()Ljava/lang/String;
 	public final fun component26 ()Ljava/lang/String;
 	public final fun component27-XX8z880 ()Ljava/lang/String;
-	public final fun component28 ()Ljava/lang/String;
-	public final fun component29 ()Ljava/util/List;
+	public final fun component28 ()Ljava/util/List;
+	public final fun component29 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
+	public final fun component30 ()Ljava/util/List;
 	public final fun component4 ()Ljava/util/List;
 	public final fun component5 ()Ljava/util/List;
 	public final fun component6 ()Ljava/util/List;
 	public final fun component7 ()Ljava/util/List;
 	public final fun component8 ()Ljava/util/List;
 	public final fun component9 ()Ljava/util/List;
-	public final fun copy-OVukhxU (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;
-	public static synthetic fun copy-OVukhxU$default (Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;
+	public final fun copy-wwts0Ik (Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;
+	public static synthetic fun copy-wwts0Ik$default (Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Boolean;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAllTime ()Ljava/lang/Boolean;
 	public final fun getAuthors ()Ljava/util/List;
@@ -8209,6 +8261,7 @@ public final class io/github/kikin81/atproto/app/bsky/feed/SearchPostsV2Request 
 	public final fun getSince ()Ljava/lang/String;
 	public final fun getSort ()Ljava/lang/String;
 	public final fun getThreadRootUri-XX8z880 ()Ljava/lang/String;
+	public final fun getTopics ()Ljava/util/List;
 	public final fun getUntil ()Ljava/lang/String;
 	public final fun getUrls ()Ljava/util/List;
 	public fun hashCode ()I
