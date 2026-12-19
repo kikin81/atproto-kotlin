@@ -27,7 +27,9 @@ internal fun base32Encode(bytes: ByteArray, alphabet: String = BASE32_ALPHABET):
  * @throws IllegalArgumentException on a character outside the alphabet.
  */
 internal fun base32Decode(text: String, alphabet: String = BASE32_ALPHABET): ByteArray {
-    val out = ArrayList<Byte>(text.length * 5 / 8)
+    val maxBytes = text.length * 5 / 8
+    val out = ByteArray(maxBytes)
+    var outSize = 0
     var buffer = 0
     var bits = 0
     for (c in text) {
@@ -36,10 +38,10 @@ internal fun base32Decode(text: String, alphabet: String = BASE32_ALPHABET): Byt
         buffer = (buffer shl 5) or v
         bits += 5
         if (bits >= 8) {
-            out.add(((buffer shr (bits - 8)) and 0xff).toByte())
+            out[outSize++] = ((buffer shr (bits - 8)) and 0xff).toByte()
             bits -= 8
             buffer = buffer and ((1 shl bits) - 1)
         }
     }
-    return out.toByteArray()
+    return if (outSize == maxBytes) out else out.copyOf(outSize)
 }
