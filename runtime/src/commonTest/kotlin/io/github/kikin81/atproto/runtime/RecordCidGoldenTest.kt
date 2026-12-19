@@ -10,13 +10,14 @@ import kotlin.test.assertEquals
 /**
  * Checks [computeRecordCid] and [encodeDagCbor] against CIDs computed by other
  * implementations: the CC0 `bluesky-social/atproto-interop-tests` data-model
- * fixtures, and `app.bsky.feed.post` records from the `nubecita.app` repo whose
- * CIDs were assigned by the PDS. Only the project's own records are committed.
- * They cover non-ASCII text, link facets with langs, images and a reply to the
- * account's own post.
+ * fixtures, and `app.bsky.feed.post` records whose CIDs were assigned by the
+ * PDS. Those from the `nubecita.app` repo cover non-ASCII text, link facets
+ * with langs, images and a reply to the account's own post.
  *
- * The `nubecita.app` account has never posted gallery, video, recordWithMedia,
- * external or record (quote) embeds, so none of those are covered here.
+ * The external, record (quote), gallery, video and recordWithMedia records are
+ * test posts the maintainer made from their own account on 2026-12-18, read
+ * back from the PDS and then deleted, because the `nubecita.app` account has
+ * never posted those embeds.
  */
 class RecordCidGoldenTest {
     private class Golden(val json: String, val cid: String, val cborBase64: String? = null)
@@ -57,6 +58,31 @@ class RecordCidGoldenTest {
         cid = "bafyreidoh4uvi4y4whx3ocrgqx3btcayzw2jzbrtnsm2kh4juguqujniwu",
     )
 
+    private val externalEmbed = Golden(
+        json = """{"text":"Nubecita test: link card https://nubecita.app  ","${'$'}type":"app.bsky.feed.post","embed":{"${'$'}type":"app.bsky.embed.external","external":{"uri":"https://nubecita.app","thumb":{"ref":{"${'$'}link":"bafkreiddvgmyjc723ul2yiita4eowfytzk6gtb2qrmx2kwg355rytlwg2q"},"size":34434,"${'$'}type":"blob","mimeType":"image/png"},"title":"Nubecita — A Bluesky client that feels like the sky.","description":"Nubecita — a calm, native Android Bluesky client built with Material 3 Expressive."}},"langs":["en-US"],"facets":[{"index":{"byteEnd":45,"byteStart":25},"features":[{"uri":"https://nubecita.app","${'$'}type":"app.bsky.richtext.facet#link"}]}],"createdAt":"2026-12-19T07:10:33.408464Z"}""",
+        cid = "bafyreiampincuak7hsi6xmjapesjl5mqcrdrxlg5fqjghk2fdvwqzgwovq",
+    )
+
+    private val quoteEmbed = Golden(
+        json = """{"text":"Nubecita test: quote","${'$'}type":"app.bsky.feed.post","embed":{"${'$'}type":"app.bsky.embed.record","record":{"cid":"bafyreignevqiicurcdm2f2jf7jbdbczjgwxoo4d2porgcc42fedoqs7tsm","uri":"at://did:plc:mjtpxzk2orgb7zq6oikec5hi/app.bsky.feed.post/3mz45346zn22y"}},"langs":["en-US"],"createdAt":"2026-12-19T07:12:24.594876Z"}""",
+        cid = "bafyreigbi3de2rc4uepazp344b6assmydlfclavqybokr46he642ej3pii",
+    )
+
+    private val galleryEmbed = Golden(
+        json = """{"text":"Nubecita test: gallery","${'$'}type":"app.bsky.feed.post","embed":{"${'$'}type":"app.bsky.embed.gallery","items":[{"alt":"Test image 1","${'$'}type":"app.bsky.embed.gallery#image","image":{"ref":{"${'$'}link":"bafkreifi7z2mk4fjx3zuki72lqxtmbvgw733n2lsw2ljbohfts5mtsjjt4"},"size":5620,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}},{"alt":"Test image 2","${'$'}type":"app.bsky.embed.gallery#image","image":{"ref":{"${'$'}link":"bafkreicjj662cxgqethit2i3s65mknsd5wos2lfnojxse6wnm63jvwaare"},"size":5636,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}},{"alt":"Test image 3","${'$'}type":"app.bsky.embed.gallery#image","image":{"ref":{"${'$'}link":"bafkreicxa6xpqsktvyisbnklasyaftsknqb63lliytedjfdzaqyvsyc2pi"},"size":5650,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}},{"alt":"Test image 4","${'$'}type":"app.bsky.embed.gallery#image","image":{"ref":{"${'$'}link":"bafkreieflugyreenupt4dfdsc54vdii3ufckcl3353uu56ozv2bxpoouqu"},"size":5660,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}},{"alt":"Test image 5","${'$'}type":"app.bsky.embed.gallery#image","image":{"ref":{"${'$'}link":"bafkreichx7v43gz4chqmdjvvs2erhdivrooqqtxlifbulni2s3grrhvz24"},"size":5645,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}}]},"langs":["en-US"],"createdAt":"2026-12-19T07:14:25.172081Z"}""",
+        cid = "bafyreidu3i2kxcwv4n5qjzginf46u6rwgizy4fsbsmb5agq44p4iilvzqy",
+    )
+
+    private val videoEmbed = Golden(
+        json = """{"text":"Nubecita test: video","${'$'}type":"app.bsky.feed.post","embed":{"${'$'}type":"app.bsky.embed.video","video":{"ref":{"${'$'}link":"bafkreighidcchxpvaoirjjcfhpv7c5c34dm5hi5yyz7cogsdvhrml6h224"},"size":1430377,"${'$'}type":"blob","mimeType":"video/mp4"},"aspectRatio":{"width":640,"height":360}},"langs":["en-US"],"createdAt":"2026-12-19T07:16:45.696074Z"}""",
+        cid = "bafyreiazzeousriwrdpazptgku7dpypqj4kfn4wmvnohocn37a36zxumku",
+    )
+
+    private val quoteWithImageEmbed = Golden(
+        json = """{"text":"Nubecita test: quote with image","${'$'}type":"app.bsky.feed.post","embed":{"${'$'}type":"app.bsky.embed.recordWithMedia","media":{"${'$'}type":"app.bsky.embed.images","images":[{"alt":"","image":{"ref":{"${'$'}link":"bafkreifi7z2mk4fjx3zuki72lqxtmbvgw733n2lsw2ljbohfts5mtsjjt4"},"size":5620,"${'$'}type":"blob","mimeType":"image/jpeg"},"aspectRatio":{"width":640,"height":480}}]},"record":{"record":{"cid":"bafyreignevqiicurcdm2f2jf7jbdbczjgwxoo4d2porgcc42fedoqs7tsm","uri":"at://did:plc:mjtpxzk2orgb7zq6oikec5hi/app.bsky.feed.post/3mz45346zn22y"}}},"langs":["en-US"],"createdAt":"2026-12-19T07:17:43.732843Z"}""",
+        cid = "bafyreienjewqoag4xfbqjhvo6w2rmdw2d5qbbbqahftu73f7eupz6yumza",
+    )
+
     private val all = listOf(
         "interop1" to interop1,
         "interop2" to interop2,
@@ -64,6 +90,11 @@ class RecordCidGoldenTest {
         "spanishLinkFacet" to spanishLinkFacet,
         "imagesEmbed" to imagesEmbed,
         "replyToOwnPost" to replyToOwnPost,
+        "externalEmbed" to externalEmbed,
+        "quoteEmbed" to quoteEmbed,
+        "galleryEmbed" to galleryEmbed,
+        "videoEmbed" to videoEmbed,
+        "quoteWithImageEmbed" to quoteWithImageEmbed,
     )
 
     @Test
