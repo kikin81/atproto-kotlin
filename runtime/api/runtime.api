@@ -233,6 +233,10 @@ public final class io/github/kikin81/atproto/runtime/CidLink$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/github/kikin81/atproto/runtime/DagCborKt {
+	public static final fun encodeDagCbor (Lkotlinx/serialization/json/JsonElement;)[B
+}
+
 public final class io/github/kikin81/atproto/runtime/Datetime {
 	public static final field Companion Lio/github/kikin81/atproto/runtime/Datetime$Companion;
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/kikin81/atproto/runtime/Datetime;
@@ -427,6 +431,10 @@ public final class io/github/kikin81/atproto/runtime/PaginationKt {
 	public static final fun paginatePages (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class io/github/kikin81/atproto/runtime/RecordCidKt {
+	public static final fun computeRecordCid (Lkotlinx/serialization/json/JsonObject;)Ljava/lang/String;
+}
+
 public final class io/github/kikin81/atproto/runtime/RecordDecoderKt {
 	public static final fun decodeRecord (Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/json/Json;)Ljava/lang/Object;
 	public static synthetic fun decodeRecord$default (Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/json/Json;ILjava/lang/Object;)Ljava/lang/Object;
@@ -499,6 +507,13 @@ public final synthetic class io/github/kikin81/atproto/runtime/Tid$$serializer :
 
 public final class io/github/kikin81/atproto/runtime/Tid$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/runtime/Tids {
+	public static final field INSTANCE Lio/github/kikin81/atproto/runtime/Tids;
+	public final fun next-Gm8e594 (Ljava/lang/String;JI)Ljava/lang/String;
+	public static synthetic fun next-Gm8e594$default (Lio/github/kikin81/atproto/runtime/Tids;Ljava/lang/String;JIILjava/lang/Object;)Ljava/lang/String;
+	public final fun timestampMicros-_HIKpcE (Ljava/lang/String;)J
 }
 
 public abstract class io/github/kikin81/atproto/runtime/UnknownMemberSerializer : kotlinx/serialization/KSerializer {
