@@ -6,7 +6,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 private const val LINK_KEY = "\$link"
 private const val BYTES_KEY = "\$bytes"
@@ -117,7 +116,6 @@ private fun writePrimitive(out: ByteSink, primitive: JsonPrimitive) {
     }
 }
 
-@OptIn(ExperimentalEncodingApi::class)
 private fun writeObject(out: ByteSink, obj: JsonObject) {
     if (obj.size == 1) {
         obj[LINK_KEY]?.let {
@@ -157,10 +155,30 @@ private fun writeObject(out: ByteSink, obj: JsonObject) {
     }
 }
 
-/** Decodes a multibase-`b` (lower-case base32) CIDv1 string to its binary form. */
+/**
+ * Decodes a multibase-`b` (lower-case base32) CIDv1 string to its binary form,
+ * checking its structure: version, codec, multihash code and length, digest.
+ */
 private fun decodeCidV1(text: String): ByteArray {
     require(text.startsWith("b")) { "Only base32 (multibase 'b') CIDv1 links are supported: $text" }
     val bytes = base32Decode(text.substring(1))
     require(bytes.isNotEmpty() && bytes[0] == 0x01.toByte()) { "Not a CIDv1: $text" }
+    var offset = 1
+    // codec, multihash code and multihash length are each an unsigned varint.
+    offset = skipVarint(bytes, offset, text) // codec
+    offset = skipVarint(bytes, offset, text) // multihash code
+    val lengthStart = offset
+    offset = skipVarint(bytes, offset, text)
+    require(offset - lengthStart == 1) { "Unsupported multihash length in CID: $text" }
+    val digestLength = bytes[lengthStart].toInt()
+    require(bytes.size - offset == digestLength) { "CID digest length does not match its multihash header: $text" }
     return bytes
+}
+
+private fun skipVarint(bytes: ByteArray, start: Int, text: String): Int {
+    var i = start
+    while (true) {
+        require(i < bytes.size) { "Truncated CID: $text" }
+        if (bytes[i++].toInt() and 0x80 == 0) return i
+    }
 }

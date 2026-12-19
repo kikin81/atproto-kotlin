@@ -27,6 +27,9 @@ public object Tids {
      * @param previous the last TID issued by the caller, if any.
      * @param nowMicros the current time in microseconds since the Unix epoch.
      * @param clockId a value in `0..1023` distinguishing writers; random by default.
+     * @throws IllegalArgumentException if [clockId] is outside `0..1023`, if the
+     *   timestamp used (after the [previous] adjustment) is negative or not below
+     *   2^53 microseconds, or if [previous] is not a well-formed TID.
      */
     public fun next(
         previous: Tid? = null,
@@ -35,6 +38,7 @@ public object Tids {
     ): Tid {
         require(clockId in 0..CLOCK_ID_MASK) { "clockId must be in 0..$CLOCK_ID_MASK, got $clockId" }
         val micros = if (previous != null) maxOf(nowMicros, timestampMicros(previous) + 1) else nowMicros
+        require(micros in 0 until (1L shl 53)) { "TID timestamp must be in 0 until 2^53 microseconds, got $micros" }
         var value = (micros shl CLOCK_ID_BITS) or clockId.toLong()
         val chars = CharArray(TID_LENGTH)
         for (i in TID_LENGTH - 1 downTo 0) {

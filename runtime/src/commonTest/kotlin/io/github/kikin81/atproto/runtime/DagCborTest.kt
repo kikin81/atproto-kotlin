@@ -72,4 +72,12 @@ class DagCborTest {
         assertFailsWith<IllegalArgumentException> { hex("""{"${'$'}link":"zb2rhe5P4gXftAwvA4eXQ5HJwsER2owDyS9sKaQRRVQPn93bA"}""") }
         assertFailsWith<IllegalArgumentException> { hex("""{"${'$'}link":5}""") }
     }
+
+    @Test
+    fun truncatedCidLinksThrow() {
+        assertFailsWith<IllegalArgumentException> { hex("""{"${'$'}link":"bafy"}""") }
+        assertFailsWith<IllegalArgumentException> {
+            hex("""{"${'$'}link":"bafyreigbtj4x7ip5legnfznufuopl4sg4knzc2cof6duas4b3q2fy6swu"}""")
+        }
+    }
 }

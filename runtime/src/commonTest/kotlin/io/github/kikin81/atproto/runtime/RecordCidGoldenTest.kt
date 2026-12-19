@@ -11,7 +11,9 @@ import kotlin.test.assertEquals
  * Checks [computeRecordCid] and [encodeDagCbor] against CIDs computed by other
  * implementations: the CC0 `bluesky-social/atproto-interop-tests` data-model
  * fixtures, and `app.bsky.feed.post` records from the `nubecita.app` repo whose
- * CIDs were assigned by the PDS.
+ * CIDs were assigned by the PDS. Only the project's own records are committed.
+ * They cover non-ASCII text, link facets with langs, images and a reply to the
+ * account's own post.
  *
  * The `nubecita.app` account has never posted gallery, video, recordWithMedia,
  * external or record (quote) embeds, so none of those are covered here.
@@ -37,12 +39,6 @@ class RecordCidGoldenTest {
         cborBase64 = "oWFhoWFigaJhZILYKlglAAFxEiBlBipaWgD8Ftc8aUQjfMvBWxxKcjRIkzaJHQkXQaI50NgqWCUAAXESIGUGKlpaAPwW1zxpRCN8y8FbHEpyNEiTNokdCRdBojnQYWWCWCCcURGO8suLD2qbjkmuof1BPPILYu7Vdvid7r6wGsLMjVggiE+sPoHobU9tSIqGI+309LLCcWQIRmEXwxcoDt19tas",
     )
 
-    /** at://did:plc:mjtpxzk2orgb7zq6oikec5hi/app.bsky.feed.post/3mzoag6iapz2n */
-    private val spanishReplyWithEmoji = Golden(
-        json = """{"text":"¡Gracias por escribir! Las dos ideas son buenas y ya están en la lista: ver seguidores y seguidos desde el perfil, y que republicar y citar se abran desde abajo, como en la app oficial. Esto último debería llegar pronto. Te aviso cuando salgan. ☁️","${'$'}type":"app.bsky.feed.post","langs":["es"],"reply":{"root":{"cid":"bafyreignevqiicurcdm2f2jf7jbdbczjgwxoo4d2porgcc42fedoqs7tsm","uri":"at://did:plc:mjtpxzk2orgb7zq6oikec5hi/app.bsky.feed.post/3mz45346zn22y"},"parent":{"cid":"bafyreibasptgs4x2cc7vmuuwf4j5gu4xckspuxnjavgfnvaef7kdeeoyjm","uri":"at://did:plc:iyzdwcuv4d76xumuko6q25sw/app.bsky.feed.post/3mzil7ho2fn2q"}},"createdAt":"2026-11-06T20:38:29.219310Z"}""",
-        cid = "bafyreigputtbscvjaf6t6uddjubyg7xfj4sznnqb7r6e5ttnhvmx4cwwce",
-    )
-
     /** at://did:plc:mjtpxzk2orgb7zq6oikec5hi/app.bsky.feed.post/3mzo6jsaqbd2q */
     private val spanishLinkFacet = Golden(
         json = """{"text":"¿Usas Nubecita y tienes algo que decir? ☁️\n\nYa hay un chat de grupo para testers. Errores, ideas, detalles por pulir: todo es bienvenido. Tus reportes arreglaron errores reales esta semana, así que sigue enviándolos.\n\nPide unirte desde la app de Android:\nhttps://nubecita.app/group/join/0VaAzl9zo6","${'$'}type":"app.bsky.feed.post","langs":["es"],"facets":[{"index":{"byteEnd":304,"byteStart":262},"features":[{"uri":"https://nubecita.app/group/join/0VaAzl9zo6","${'$'}type":"app.bsky.richtext.facet#link"}]}],"createdAt":"2026-11-06T20:04:42.682834Z"}""",
@@ -65,7 +61,6 @@ class RecordCidGoldenTest {
         "interop1" to interop1,
         "interop2" to interop2,
         "interop3" to interop3,
-        "spanishReplyWithEmoji" to spanishReplyWithEmoji,
         "spanishLinkFacet" to spanishLinkFacet,
         "imagesEmbed" to imagesEmbed,
         "replyToOwnPost" to replyToOwnPost,

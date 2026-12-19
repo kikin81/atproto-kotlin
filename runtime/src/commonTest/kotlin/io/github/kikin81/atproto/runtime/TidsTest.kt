@@ -2,6 +2,7 @@ package io.github.kikin81.atproto.runtime
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class TidsTest {
@@ -45,5 +46,11 @@ class TidsTest {
             previous?.let { assertTrue(tid.raw > it.raw, "${tid.raw} !> ${it.raw}") }
             previous = tid
         }
+    }
+
+    @Test
+    fun clockOutsideValidRangeThrows() {
+        assertFailsWith<IllegalArgumentException> { Tids.next(nowMicros = -1) }
+        assertFailsWith<IllegalArgumentException> { Tids.next(nowMicros = 1L shl 53) }
     }
 }
