@@ -475,8 +475,8 @@ public final class io/github/kikin81/atproto/runtime/RecordKey$Companion {
 }
 
 public final class io/github/kikin81/atproto/runtime/StringFormatsKt {
-	public static final fun toInstant-Xa6jipg (Ljava/lang/String;)Lkotlinx/datetime/Instant;
-	public static final fun toInstantOrNull-Xa6jipg (Ljava/lang/String;)Lkotlinx/datetime/Instant;
+	public static final fun toInstant-Xa6jipg (Ljava/lang/String;)Lkotlin/time/Instant;
+	public static final fun toInstantOrNull-Xa6jipg (Ljava/lang/String;)Lkotlin/time/Instant;
 }
 
 public final class io/github/kikin81/atproto/runtime/Tid {

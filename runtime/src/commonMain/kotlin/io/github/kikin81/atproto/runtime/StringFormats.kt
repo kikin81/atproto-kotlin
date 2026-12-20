@@ -1,8 +1,8 @@
 package io.github.kikin81.atproto.runtime
 
-import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
+import kotlin.time.Instant
 
 /**
  * Typed wrappers around the AT Protocol string formats defined by the lexicon
@@ -60,7 +60,7 @@ public value class Tid(public val raw: String)
 public value class Datetime(public val raw: String)
 
 /**
- * Parse this AT Protocol [Datetime] as a [kotlinx.datetime.Instant].
+ * Parse this AT Protocol [Datetime] as a [kotlin.time.Instant].
  *
  * The AT Protocol spec requires `datetime` values to be valid RFC 3339
  * timestamps with timezone, so this rarely throws for server-emitted
@@ -73,7 +73,7 @@ public value class Datetime(public val raw: String)
 public fun Datetime.toInstant(): Instant = Instant.parse(raw)
 
 /**
- * Parse this AT Protocol [Datetime] as a [kotlinx.datetime.Instant],
+ * Parse this AT Protocol [Datetime] as a [kotlin.time.Instant],
  * returning `null` on malformed input instead of throwing.
  *
  * Prefer this when reading [Datetime] values that may have been
