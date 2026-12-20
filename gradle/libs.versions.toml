@@ -1,7 +1,6 @@
 [versions]
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
-kotlinx-datetime = "0.8.0-0.6.x-compat"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
 kotlinpoet = "2.5.0"
@@ -30,7 +29,6 @@ coil = "2.7.0"
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
