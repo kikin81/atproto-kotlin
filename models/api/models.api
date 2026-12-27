@@ -20617,7 +20617,7 @@ public final class io/github/kikin81/atproto/com/atproto/label/SelfLabel$Compani
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/github/kikin81/atproto/com/atproto/label/SelfLabels : io/github/kikin81/atproto/app/bsky/actor/LinkLabelsUnion, io/github/kikin81/atproto/app/bsky/actor/ProfileLabelsUnion, io/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion, io/github/kikin81/atproto/app/bsky/feed/GeneratorLabelsUnion, io/github/kikin81/atproto/app/bsky/feed/PostLabelsUnion, io/github/kikin81/atproto/app/bsky/graph/ListLabelsUnion, io/github/kikin81/atproto/app/bsky/labeler/ServiceLabelsUnion {
+public final class io/github/kikin81/atproto/com/atproto/label/SelfLabels : io/github/kikin81/atproto/app/bsky/actor/LinkLabelsUnion, io/github/kikin81/atproto/app/bsky/actor/ProfileLabelsUnion, io/github/kikin81/atproto/app/bsky/draft/DraftPostLabelsUnion, io/github/kikin81/atproto/app/bsky/feed/GeneratorLabelsUnion, io/github/kikin81/atproto/app/bsky/feed/PostLabelsUnion, io/github/kikin81/atproto/app/bsky/graph/ListLabelsUnion, io/github/kikin81/atproto/app/bsky/labeler/ServiceLabelsUnion, io/github/kikin81/atproto/site/standard/PublicationLabelsUnion {
 	public static final field Companion Lio/github/kikin81/atproto/com/atproto/label/SelfLabels$Companion;
 	public fun <init> (Ljava/util/List;)V
 	public final fun component1 ()Ljava/util/List;
@@ -22282,6 +22282,431 @@ public final class io/github/kikin81/atproto/com/atproto/sync/SyncService {
 	public static synthetic fun getLatestCommit$default (Lio/github/kikin81/atproto/com/atproto/sync/SyncService;Lio/github/kikin81/atproto/com/atproto/sync/GetLatestCommitRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun getRepo (Lio/github/kikin81/atproto/com/atproto/sync/GetRepoRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun getRepo$default (Lio/github/kikin81/atproto/com/atproto/sync/SyncService;Lio/github/kikin81/atproto/com/atproto/sync/GetRepoRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/kikin81/atproto/site/standard/Publication {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/Publication$Companion;
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component2 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component3 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component4 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component7-jMNtXP8 ()Ljava/lang/String;
+	public final fun copy-6EVjKLs (Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;)Lio/github/kikin81/atproto/site/standard/Publication;
+	public static synthetic fun copy-6EVjKLs$default (Lio/github/kikin81/atproto/site/standard/Publication;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/Publication;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasicTheme ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getDescription ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getIcon ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getLabels ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPreferences ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getUrl-jMNtXP8 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/Publication$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/Publication$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/Publication;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/Publication;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/Publication$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/github/kikin81/atproto/site/standard/PublicationLabelsUnion : io/github/kikin81/atproto/runtime/OpenUnionMember {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Companion;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown : io/github/kikin81/atproto/runtime/UnknownOpenUnionMember, io/github/kikin81/atproto/site/standard/PublicationLabelsUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRaw ()Lkotlinx/serialization/json/JsonObject;
+	public fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationLabelsUnionSerializer : io/github/kikin81/atproto/runtime/OpenUnionSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnionSerializer;
+	public fun selectKnownDeserializer (Ljava/lang/String;)Lkotlinx/serialization/KSerializer;
+	public synthetic fun selectKnownSerializer (Lio/github/kikin81/atproto/runtime/OpenUnionMember;)Lkotlinx/serialization/KSerializer;
+	public fun selectKnownSerializer (Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion;)Lkotlinx/serialization/KSerializer;
+	public fun unknownSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationLabelsUnionUnknownSerializer : io/github/kikin81/atproto/runtime/UnknownMemberSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnionUnknownSerializer;
+	public synthetic fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/runtime/UnknownOpenUnionMember;
+	public fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/PublicationLabelsUnion$Unknown;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationPreferences {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/PublicationPreferences$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/kikin81/atproto/runtime/AtField;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun copy (Lio/github/kikin81/atproto/runtime/AtField;)Lio/github/kikin81/atproto/site/standard/PublicationPreferences;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/PublicationPreferences;Lio/github/kikin81/atproto/runtime/AtField;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/PublicationPreferences;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getShowInDiscover ()Lio/github/kikin81/atproto/runtime/AtField;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/PublicationPreferences$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/PublicationPreferences$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/PublicationPreferences;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/PublicationPreferences;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/PublicationPreferences$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/graph/Recommend {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/graph/Recommend$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-DnBUIck ()Ljava/lang/String;
+	public final fun component2-GUXd3rc ()Ljava/lang/String;
+	public final fun copy-11Nbroo (Ljava/lang/String;Ljava/lang/String;)Lio/github/kikin81/atproto/site/standard/graph/Recommend;
+	public static synthetic fun copy-11Nbroo$default (Lio/github/kikin81/atproto/site/standard/graph/Recommend;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/graph/Recommend;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt-DnBUIck ()Ljava/lang/String;
+	public final fun getDocument-GUXd3rc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/graph/Recommend$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/graph/Recommend$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/graph/Recommend;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/graph/Recommend;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/graph/Recommend$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/graph/Subscription {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/graph/Subscription$Companion;
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun component2-GUXd3rc ()Ljava/lang/String;
+	public final fun copy-HnpCerU (Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;)Lio/github/kikin81/atproto/site/standard/graph/Subscription;
+	public static synthetic fun copy-HnpCerU$default (Lio/github/kikin81/atproto/site/standard/graph/Subscription;Lio/github/kikin81/atproto/runtime/AtField;Ljava/lang/String;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/graph/Subscription;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Lio/github/kikin81/atproto/runtime/AtField;
+	public final fun getPublication-GUXd3rc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/graph/Subscription$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/graph/Subscription$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/graph/Subscription;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/graph/Subscription;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/graph/Subscription$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/Basic {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/Basic$Companion;
+	public fun <init> (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;)V
+	public final fun component1 ()Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;
+	public final fun component2 ()Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;
+	public final fun component3 ()Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;
+	public final fun component4 ()Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;
+	public final fun copy (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;)Lio/github/kikin81/atproto/site/standard/theme/Basic;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/Basic;Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/Basic;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccent ()Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;
+	public final fun getAccentForeground ()Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;
+	public final fun getBackground ()Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;
+	public final fun getForeground ()Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/theme/Basic$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/Basic$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/theme/Basic;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/theme/Basic;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/Basic$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion : io/github/kikin81/atproto/runtime/OpenUnionMember {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Companion;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown : io/github/kikin81/atproto/runtime/UnknownOpenUnionMember, io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRaw ()Lkotlinx/serialization/json/JsonObject;
+	public fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnionSerializer : io/github/kikin81/atproto/runtime/OpenUnionSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnionSerializer;
+	public fun selectKnownDeserializer (Ljava/lang/String;)Lkotlinx/serialization/KSerializer;
+	public synthetic fun selectKnownSerializer (Lio/github/kikin81/atproto/runtime/OpenUnionMember;)Lkotlinx/serialization/KSerializer;
+	public fun selectKnownSerializer (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion;)Lkotlinx/serialization/KSerializer;
+	public fun unknownSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnionUnknownSerializer : io/github/kikin81/atproto/runtime/UnknownMemberSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnionUnknownSerializer;
+	public synthetic fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/runtime/UnknownOpenUnionMember;
+	public fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion$Unknown;
+}
+
+public abstract interface class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion : io/github/kikin81/atproto/runtime/OpenUnionMember {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Companion;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown : io/github/kikin81/atproto/runtime/UnknownOpenUnionMember, io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRaw ()Lkotlinx/serialization/json/JsonObject;
+	public fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnionSerializer : io/github/kikin81/atproto/runtime/OpenUnionSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnionSerializer;
+	public fun selectKnownDeserializer (Ljava/lang/String;)Lkotlinx/serialization/KSerializer;
+	public synthetic fun selectKnownSerializer (Lio/github/kikin81/atproto/runtime/OpenUnionMember;)Lkotlinx/serialization/KSerializer;
+	public fun selectKnownSerializer (Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion;)Lkotlinx/serialization/KSerializer;
+	public fun unknownSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicAccentUnionUnknownSerializer : io/github/kikin81/atproto/runtime/UnknownMemberSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnionUnknownSerializer;
+	public synthetic fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/runtime/UnknownOpenUnionMember;
+	public fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicAccentUnion$Unknown;
+}
+
+public abstract interface class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion : io/github/kikin81/atproto/runtime/OpenUnionMember {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Companion;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown : io/github/kikin81/atproto/runtime/UnknownOpenUnionMember, io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRaw ()Lkotlinx/serialization/json/JsonObject;
+	public fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnionSerializer : io/github/kikin81/atproto/runtime/OpenUnionSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnionSerializer;
+	public fun selectKnownDeserializer (Ljava/lang/String;)Lkotlinx/serialization/KSerializer;
+	public synthetic fun selectKnownSerializer (Lio/github/kikin81/atproto/runtime/OpenUnionMember;)Lkotlinx/serialization/KSerializer;
+	public fun selectKnownSerializer (Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion;)Lkotlinx/serialization/KSerializer;
+	public fun unknownSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnionUnknownSerializer : io/github/kikin81/atproto/runtime/UnknownMemberSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnionUnknownSerializer;
+	public synthetic fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/runtime/UnknownOpenUnionMember;
+	public fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion$Unknown;
+}
+
+public abstract interface class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion : io/github/kikin81/atproto/runtime/OpenUnionMember {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Companion;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown : io/github/kikin81/atproto/runtime/UnknownOpenUnionMember, io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRaw ()Lkotlinx/serialization/json/JsonObject;
+	public fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnionSerializer : io/github/kikin81/atproto/runtime/OpenUnionSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnionSerializer;
+	public fun selectKnownDeserializer (Ljava/lang/String;)Lkotlinx/serialization/KSerializer;
+	public synthetic fun selectKnownSerializer (Lio/github/kikin81/atproto/runtime/OpenUnionMember;)Lkotlinx/serialization/KSerializer;
+	public fun selectKnownSerializer (Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion;)Lkotlinx/serialization/KSerializer;
+	public fun unknownSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnionUnknownSerializer : io/github/kikin81/atproto/runtime/UnknownMemberSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnionUnknownSerializer;
+	public synthetic fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/runtime/UnknownOpenUnionMember;
+	public fun construct (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion$Unknown;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/ColorRgb : io/github/kikin81/atproto/site/standard/theme/BasicAccentForegroundUnion, io/github/kikin81/atproto/site/standard/theme/BasicAccentUnion, io/github/kikin81/atproto/site/standard/theme/BasicBackgroundUnion, io/github/kikin81/atproto/site/standard/theme/BasicForegroundUnion {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/ColorRgb$Companion;
+	public fun <init> (JJJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun copy (JJJ)Lio/github/kikin81/atproto/site/standard/theme/ColorRgb;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/ColorRgb;JJJILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/ColorRgb;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getB ()J
+	public final fun getG ()J
+	public final fun getR ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/theme/ColorRgb$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/ColorRgb$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/theme/ColorRgb;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/theme/ColorRgb;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/ColorRgb$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/ColorRgba {
+	public static final field Companion Lio/github/kikin81/atproto/site/standard/theme/ColorRgba$Companion;
+	public fun <init> (JJJJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun copy (JJJJ)Lio/github/kikin81/atproto/site/standard/theme/ColorRgba;
+	public static synthetic fun copy$default (Lio/github/kikin81/atproto/site/standard/theme/ColorRgba;JJJJILjava/lang/Object;)Lio/github/kikin81/atproto/site/standard/theme/ColorRgba;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getA ()J
+	public final fun getB ()J
+	public final fun getG ()J
+	public final fun getR ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/kikin81/atproto/site/standard/theme/ColorRgba$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/kikin81/atproto/site/standard/theme/ColorRgba$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/kikin81/atproto/site/standard/theme/ColorRgba;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/kikin81/atproto/site/standard/theme/ColorRgba;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/kikin81/atproto/site/standard/theme/ColorRgba$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class io/github/kikin81/atproto/tools/ozone/moderation/AccountEvent : io/github/kikin81/atproto/tools/ozone/moderation/ModEventViewDetailEventUnion, io/github/kikin81/atproto/tools/ozone/moderation/ModEventViewEventUnion {

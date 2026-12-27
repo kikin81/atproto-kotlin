@@ -25,7 +25,8 @@ import kotlin.system.exitProcess
  * `bluesky-social/atproto` for `com.atproto`/`tools.ozone`, `bluesky-social/bsky`
  * for `app.bsky`/`chat.bsky`/`network.bsky`), and reports:
  *   - new upstream NSIDs we don't cover at all (coverage gap)
- *   - manifest NSIDs no longer present upstream (deprecations / renames)
+ *   - manifest NSIDs no longer present upstream (deprecations / renames),
+ *     leaving out other publishers' namespaces such as `site.standard`
  *
  * "Covered" spans both manifest sections: the `lexicons` opt-in array *and*
  * the `resolutions` lockfile, which pins the transitive closure `lex install`
@@ -105,6 +106,21 @@ internal fun parseUpstreamNsids(treeJson: String): Set<String> {
  * noise. Applies to the "new upstream" side of the diff only.
  */
 internal fun optInCandidates(upstream: Set<String>): Set<String> = upstream.filterNot { it.endsWith(".defs") }.toSet()
+
+/**
+ * Manifest NSIDs that upstream used to publish and no longer does.
+ *
+ * Only namespaces one of [repos] is the home of can go missing from them. A
+ * lexicon by another publisher (`site.standard.*`) was never there; its pin is
+ * refreshed from the network by `lexicon-refresh.yaml` like every other.
+ */
+internal fun missingUpstream(
+    declared: Set<String>,
+    upstream: Set<String>,
+    repos: List<UpstreamRepo> = UPSTREAM_REPOS,
+): Set<String> = (declared - upstream).filterTo(mutableSetOf()) { nsid ->
+    repos.any { repo -> repo.nsidPrefixes.any(nsid::startsWith) }
+}
 
 /** Namespaces whose new NSIDs the daily refresh adopts without a human. */
 private val AUTO_ADOPT_PREFIXES = listOf("app.bsky.", "chat.bsky.")
@@ -246,7 +262,7 @@ internal fun renderReport(
     appendLine(
         "NSIDs we list that no longer exist in " +
             repos.joinToString(" or ") { "`${it.slug}`" } + ". " +
-            "Possible deprecation, rename, or non-Bluesky publisher. " +
+            "Possible deprecation or rename. " +
             "Needs human triage before removal from the manifest.",
     )
     appendLine()
@@ -358,7 +374,7 @@ public fun main(args: Array<String>) {
     val newNsids = optInCandidates(upstream) - declared - resolved - overlayNsids
     // Diffed against the unfiltered upstream set: the manifest names a few
     // `*.defs` documents directly, and those exist upstream.
-    val removedNsids = declared - upstream
+    val removedNsids = missingUpstream(declared, upstream)
 
     val hasDrift = newNsids.isNotEmpty() || removedNsids.isNotEmpty()
     val body =

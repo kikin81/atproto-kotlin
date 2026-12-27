@@ -274,6 +274,23 @@ class LexiconDriftDetectTest {
     }
 
     @Test
+    fun `missingUpstream reports a bsky or atproto NSID that upstream no longer has`() {
+        val declared = setOf("app.bsky.feed.getTimeline", "app.bsky.feed.gone", "com.atproto.repo.gone")
+
+        assertEquals(
+            setOf("app.bsky.feed.gone", "com.atproto.repo.gone"),
+            missingUpstream(declared, upstream = setOf("app.bsky.feed.getTimeline")),
+        )
+    }
+
+    @Test
+    fun `missingUpstream skips namespaces that no upstream repo publishes`() {
+        val declared = setOf("site.standard.publication", "site.standard.graph.subscription")
+
+        assertEquals(emptySet(), missingUpstream(declared, upstream = setOf("app.bsky.feed.getTimeline")))
+    }
+
+    @Test
     fun `renderReport notes the transitive exclusion count`() {
         val body = renderReport(
             emptySet(),
