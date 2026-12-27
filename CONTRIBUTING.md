@@ -149,6 +149,13 @@ Both PRs carry a CID-level summary and a public-API section. When
 `models.api` loses a public class or property they're labeled
 `breaking-change` and list the removed symbols.
 
+Lexicons by other publishers (`site.standard.*`) are added by hand with
+`npx lex install <nsid>` from `generator/`, and `lexicon-refresh` then keeps
+their pins current like any other. Drift detection skips them, because it
+compares against Bluesky's repositories. Decode real records before adopting
+one: `site.standard.document` is left out because its lexicon types `links` as
+a single object, while published records hold a list.
+
 To trigger either ad hoc, run the workflow manually via the **Actions**
 tab on GitHub (`workflow_dispatch`). Successive runs reuse their stable
 branch, so new upstream changes update the existing PR rather than
