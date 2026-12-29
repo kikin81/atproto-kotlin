@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
@@ -13,7 +13,7 @@ binary-compatibility-validator = "0.18.2"
 
 # Android sample
 agp = "9.5.3"
-ksp = "2.3.14"
+ksp = "2.3.16"
 hilt = "2.61"
 androidx-activity-compose = "1.13.1"
 androidx-browser = "1.10.0"
