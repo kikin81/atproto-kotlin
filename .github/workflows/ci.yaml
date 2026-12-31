@@ -102,9 +102,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # JVM-only build on Linux. iOS targets need macOS runners — add
-      # a separate job for `linkDebugFrameworkIos*` tasks when there's
-      # a real need.
       - name: Compile library (JVM)
         run: ./gradlew :runtime:compileKotlinJvm :models:compileKotlinJvm
 
@@ -116,3 +113,31 @@ jobs:
       # this job has the Android SDK + lexicon corpus already set up.
       - name: Android sample lint
         run: ./gradlew :samples:android:lintDebug
+
+  ios:
+    name: iOS
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version-file: .java-version
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 platforms;android-37'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compile iOS libraries and run simulator tests
+        run: >-
+          ./gradlew :runtime:compileKotlinIosArm64 :models:compileKotlinIosArm64
+          :runtime:iosSimulatorArm64Test :models:iosSimulatorArm64Test
