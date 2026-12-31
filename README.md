@@ -107,11 +107,10 @@ Replace `<version>` with the
 version. Artifacts are GPG-signed and include POM metadata, Gradle
 Module Metadata, sources JARs, and Dokka-generated javadoc JARs.
 
-**iOS** consumers: only JVM + metadata publications are cut from Linux
-CI runners today. The Kotlin Multiplatform Gradle Module Metadata
-describes the JVM target and allows iOS consumers to resolve the
-runtime dependency graph, but the iOS klibs themselves aren't on
-Maven Central yet. A macOS release runner will land in a follow-up.
+**iOS** consumers: use the `runtime` and `models` dependencies above in
+`commonMain`. The macOS release job publishes their iOS device and
+simulator variants alongside JVM artifacts and Gradle Module Metadata.
+Releases through 11.1.0 do not include iOS binaries.
 
 ### GitHub Packages (pre-release / staging)
 
