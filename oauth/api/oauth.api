@@ -9,8 +9,10 @@ public final class io/github/kikin81/atproto/oauth/AtOAuth {
 	public final fun beginSignup (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun beginSignup$default (Lio/github/kikin81/atproto/oauth/AtOAuth;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun completeLogin (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun createClient (Lio/github/kikin81/atproto/oauth/OAuthSession;Lio/github/kikin81/atproto/runtime/XrpcErrorListener;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createClient (Lio/github/kikin81/atproto/runtime/XrpcErrorListener;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final synthetic fun createClient (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createClient$default (Lio/github/kikin81/atproto/oauth/AtOAuth;Lio/github/kikin81/atproto/oauth/OAuthSession;Lio/github/kikin81/atproto/runtime/XrpcErrorListener;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun createClient$default (Lio/github/kikin81/atproto/oauth/AtOAuth;Lio/github/kikin81/atproto/runtime/XrpcErrorListener;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun logout (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -123,7 +125,7 @@ public final class io/github/kikin81/atproto/oauth/OAuthDiscoveryException : jav
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 
-public final class io/github/kikin81/atproto/oauth/OAuthException : java/lang/RuntimeException {
+public class io/github/kikin81/atproto/oauth/OAuthException : java/lang/RuntimeException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
@@ -175,6 +177,7 @@ public final class io/github/kikin81/atproto/oauth/OAuthSession {
 	public final fun getRevocationEndpoint ()Ljava/lang/String;
 	public final fun getTokenEndpoint ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun sameLogin (Lio/github/kikin81/atproto/oauth/OAuthSession;)Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -208,6 +211,21 @@ public final class io/github/kikin81/atproto/oauth/OAuthSignupNotSupportedExcept
 	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
 	public final fun getAdvertisedPromptValues ()Ljava/util/List;
 	public final fun getAuthServerUrl ()Ljava/lang/String;
+}
+
+public final class io/github/kikin81/atproto/oauth/OAuthStartException : io/github/kikin81/atproto/oauth/OAuthException {
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getStage ()Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
+	public final fun getStatus ()Ljava/lang/Integer;
+}
+
+public final class io/github/kikin81/atproto/oauth/OAuthStartException$Stage : java/lang/Enum {
+	public static final field Authorization Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
+	public static final field Handle Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
+	public static final field Identity Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
+	public static fun values ()[Lio/github/kikin81/atproto/oauth/OAuthStartException$Stage;
 }
 
 public final class io/github/kikin81/atproto/oauth/PendingAuth {

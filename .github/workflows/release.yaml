@@ -64,8 +64,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Runtime + generator tests
-        run: ./gradlew :runtime:jvmTest :generator:test
+      - name: Runtime, OAuth and generator tests
+        run: ./gradlew :runtime:jvmTest :oauth:jvmTest :generator:test
 
       - name: Android sample unit tests
         run: ./gradlew :samples:android:testDebugUnitTest
@@ -143,8 +143,8 @@ jobs:
 
       - name: Compile iOS libraries and run simulator tests
         run: >-
-          ./gradlew :runtime:compileKotlinIosArm64 :models:compileKotlinIosArm64
-          :runtime:iosSimulatorArm64Test :models:iosSimulatorArm64Test
+          ./gradlew :runtime:compileKotlinIosArm64 :models:compileKotlinIosArm64 :oauth:compileKotlinIosArm64
+          :runtime:iosSimulatorArm64Test :models:iosSimulatorArm64Test :oauth:iosSimulatorArm64Test
 
       - id: release
         uses: open-turo/actions-jvm/release@v2

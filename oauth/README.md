@@ -296,10 +296,10 @@ public keys, and may only list `https` redirect URIs.
 ## Module structure
 
 ```
-oauth/src/main/kotlin/io/github/kikin81/atproto/oauth/
+oauth/src/commonMain/kotlin/io/github/kikin81/atproto/oauth/
 ├── AtOAuth.kt              # Flow orchestrator: beginLogin, completeLogin, createClient
 ├── DiscoveryChain.kt       # handle -> DID -> PDS -> auth server resolution
-├── DpopSigner.kt           # EC P-256 DPoP JWT signer (java.security, no Nimbus)
+├── DpopSigner.kt           # Shared DPoP proof signer (EC P-256)
 ├── DpopAuthProvider.kt     # AuthProvider impl: DPoP headers + transparent refresh
 ├── OAuthSession.kt         # Serializable session + OAuthSessionStore interface
 ├── TokenEndpointTransport.kt # How PAR, token and revoke requests reach the server (direct by default)
@@ -314,4 +314,5 @@ This module depends on:
 - `:runtime` (for `AuthProvider`, `XrpcClient`)
 - Ktor client (HTTP requests)
 - kotlinx-serialization (JSON parsing)
-- `java.security` (EC P-256 key generation and signing — no external JWT library)
+- JVM/Android: `java.security` (`jvmMain`)
+- iOS: `cryptography-kotlin` with the Apple provider (`iosMain`)

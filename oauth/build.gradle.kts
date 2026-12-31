@@ -1,12 +1,40 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.dokka)
     alias(libs.plugins.vanniktech.maven.publish)
 }
 
+val isMacHost = System.getProperty("os.name").lowercase().contains("mac")
+
 kotlin {
     jvmToolchain(17)
+    jvm {
+        testRuns["test"].executionTask.configure { useJUnitPlatform() }
+    }
+    if (isMacHost) {
+        iosX64()
+        iosArm64()
+        iosSimulatorArm64()
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":runtime"))
+        }
+        if (isMacHost) {
+            iosMain.dependencies {
+                api(libs.cryptography.core)
+                implementation(libs.cryptography.provider.apple)
+                implementation(libs.cryptography.random)
+            }
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
+        }
+    }
 }
 
 dokka {
@@ -15,24 +43,8 @@ dokka {
     }
 }
 
-dependencies {
-    implementation(project(":runtime"))
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx.json)
-
-    testImplementation(kotlin("test"))
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.ktor.client.mock)
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-
 mavenPublishing {
-    configure(com.vanniktech.maven.publish.JavaLibrary(javadocJar = com.vanniktech.maven.publish.JavadocJar.Dokka("dokkaGenerateModuleHtml"), sourcesJar = true))
+    configure(com.vanniktech.maven.publish.KotlinMultiplatform(javadocJar = com.vanniktech.maven.publish.JavadocJar.Dokka("dokkaGenerateModuleHtml")))
     publishToMavenCentral(automaticRelease = true)
     signAllPublications()
 
