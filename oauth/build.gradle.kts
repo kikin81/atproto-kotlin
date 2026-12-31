@@ -79,6 +79,24 @@ mavenPublishing {
 }
 
 publishing {
+    // The original oauth coordinate was JVM-only. POM-only consumers still need
+    // those classes; Gradle selects its own variant via the unchanged module metadata.
+    publications.withType<MavenPublication>().matching { it.name == "kotlinMultiplatform" }.configureEach {
+        val jvmGroup = groupId
+        val jvmArtifact = "$artifactId-jvm"
+        val jvmVersion = version
+        pom.withXml {
+            val dependencies = (asNode().get("dependencies") as groovy.util.NodeList).single() as groovy.util.Node
+            dependencies.children().clear()
+            dependencies.appendNode("dependency").apply {
+                appendNode("groupId", jvmGroup)
+                appendNode("artifactId", jvmArtifact)
+                appendNode("version", jvmVersion)
+                appendNode("scope", "compile")
+            }
+        }
+    }
+
     repositories {
         maven {
             name = "GitHubPackages"
