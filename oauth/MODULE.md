@@ -1,8 +1,8 @@
 # Module oauth
 
-AT Protocol OAuth 2.0 module for public clients (Android and JVM
-desktop apps). JVM-only — `java.security` is used for EC P-256 key
-generation and signing so no external JWT library is pulled in.
+AT Protocol OAuth 2.0 for public clients on Android, JVM and iOS.
+The shared flow delegates EC P-256 key generation and signing to
+`java.security` on the JVM and the Apple provider of `cryptography-kotlin` on iOS.
 
 ## What's in here
 
@@ -25,7 +25,7 @@ generation and signing so no external JWT library is pulled in.
   `DirectTokenEndpointTransport` (the default) posts to it directly, as a
   public client does. Supply your own to send them through a backend
   that adds a client assertion, making the client confidential.
-- **`DpopSigner`** — EC P-256 DPoP JWT signer built on `java.security`.
+- **`DpopSigner`** — EC P-256 DPoP JWT signer using the platform key provider.
   Calibrates its clock against the server's `Date` header to prevent
   `iat` rejection on devices with clock drift.
 - **Discovery** — handle → DID (DNS-over-HTTPS + HTTP fallback) → PDS →

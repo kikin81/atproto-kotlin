@@ -78,8 +78,9 @@ Depending on what you touched:
   enough. `./gradlew :runtime:jvmTest` or
   `./gradlew :models:jvmTest`.
 - **Generator:** run the golden file tests and review the diff.
-- **OAuth:** `./gradlew :oauth:test` covers the MockEngine
-  flows. For end-to-end DPoP you'll want to run the Android sample.
+- **OAuth:** `./gradlew :oauth:jvmTest` covers the MockEngine
+  flows. On macOS, `./gradlew :oauth:iosSimulatorArm64Test` runs the shared
+  tests on iOS. For end-to-end DPoP you'll want to run the Android sample.
 - **Anything consumer-facing:** build and run the sample app —
   `./gradlew :samples:android:installDebug`. Logging in and scrolling the
   timeline exercises OAuth, XRPC, open unions, and the generated service

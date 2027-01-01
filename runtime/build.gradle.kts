@@ -9,9 +9,8 @@ plugins {
 // other non-Mac host) the iOS klibs can't be built, and the
 // `kotlin-multiplatform` plugin fails at publish-task creation time
 // with an NPE when it tries to register iosX64/iosArm64/iosSimulatorArm64
-// publications for klibs that don't exist. Gating the target declaration
-// at the source of truth keeps both the compile and publish paths
-// healthy on Linux — iOS consumers wait for a macOS-hosted release job.
+// publications for klibs that don't exist. The macOS release job publishes
+// all targets together so the root metadata includes the iOS variants.
 val isMacHost = System.getProperty("os.name").lowercase().contains("mac")
 
 // Attach the module-level MODULE.md to every Dokka source set so the
@@ -108,11 +107,7 @@ mavenPublishing {
 }
 
 // Keep GitHub Packages as a secondary repository alongside Central.
-// `./gradlew publish` targets this (the standard maven-publish lifecycle
-// task that semantic-release's gradle plugin invokes); the Central
-// upload runs via `./gradlew publishToMavenCentral` in a separate
-// workflow step. Both registries get the same POM + the same
-// publications.
+// Semantic-release invokes `./gradlew publish` for both repositories.
 publishing {
     repositories {
         maven {
