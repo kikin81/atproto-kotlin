@@ -45,6 +45,8 @@ internal expect fun Throwable.isPlatformPreSendFailure(): Boolean
  *   current token and does not refresh again
  * - If the refresh token is revoked (`error=invalid_grant`) → clears the
  *   session, throws [OAuthSessionExpiredException]
+ * - If a successful refresh names a different account → clears the linked
+ *   session, throws [OAuthAccountMismatchException]
  * - Otherwise (network error, 5xx/429, unparseable/captive-portal body, or any
  *   non-`invalid_grant` error) → throws the retryable
  *   [OAuthRefreshFailedException] and LEAVES THE SESSION INTACT, so a flaky
@@ -152,8 +154,8 @@ class DpopAuthProvider(
     private val refreshMutex = session.did?.let(RefreshLocks::forDid) ?: Mutex()
 
     /**
-     * Latches once a refresh is terminally rejected (`invalid_grant`) and the
-     * session is cleared. Written and read under [refreshMutex].
+     * Latches before clearing a revoked or mismatched session.
+     * Written and read under [refreshMutex].
      *
      * The in-memory [session] is deliberately NOT mutated on failure, so
      * neither dedup check in [refreshTokensSingleFlight] can tell a terminal
@@ -409,8 +411,7 @@ class DpopAuthProvider(
     /**
      * MUST be called with [refreshMutex] held. Runs [refreshTokens] and
      * remembers a failure that leaves the session intact, so the next attempt
-     * waits for [refreshCooldown]. Which errors end the session is decided in
-     * [failRefresh] alone, not here.
+     * waits for [refreshCooldown]. Terminal failures bypass this cooldown.
      */
     private suspend fun refreshTokensOrStartCooldown(): Boolean {
         val refreshToken = session.refreshToken
@@ -658,7 +659,16 @@ class DpopAuthProvider(
             throw OAuthRefreshFailedException("Invalid token response")
         }
         if (session.did != null && tokenResponse.sub != null && tokenResponse.sub != session.did) {
-            throw OAuthAccountMismatchException("Refresh token subject does not match the linked account")
+            // The old token may be spent, but its replacement belongs to another account.
+            val mismatch = OAuthAccountMismatchException("Refresh token subject does not match the linked account")
+            try {
+                expireLinkedSession()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mismatch.addSuppressed(e)
+            }
+            throw mismatch
         }
         if (!response.replayed) signer.calibrateClockFromHeader(response.serverDate)
         response.dpopNonce?.takeIf { it.isNotBlank() }?.let { authServerNonce = it }
@@ -712,6 +722,15 @@ class DpopAuthProvider(
         return true
     }
 
+    private suspend fun expireLinkedSession() {
+        // Latch before any store operation: even a failed read or clear must not
+        // let a waiter replay the token or a later nonce write restore it.
+        sessionTerminallyExpired = true
+        sessionMutationMutex.withLock {
+            if (linkedSession() != null) sessionStore.clear()
+        }
+    }
+
     /**
      * Terminates a refresh that did not succeed. Clears the session and throws
      * [OAuthSessionExpiredException] ONLY when the authorization server itself
@@ -734,12 +753,7 @@ class DpopAuthProvider(
             )
         }
         if (error == INVALID_GRANT && (status == HTTP_BAD_REQUEST || status == HTTP_UNAUTHORIZED)) {
-            // Latch BEFORE clearing so any waiter that acquires the mutex next
-            // short-circuits instead of replaying this now-dead token.
-            sessionTerminallyExpired = true
-            sessionMutationMutex.withLock {
-                if (linkedSession() != null) sessionStore.clear()
-            }
+            expireLinkedSession()
             throw OAuthSessionExpiredException("Refresh token revoked (invalid_grant, HTTP $status)")
         }
         clearRefreshInDoubt()
@@ -830,7 +844,7 @@ private class FailedRefresh(
     val failuresInARow: Int,
 )
 
-private const val TERMINAL_MESSAGE = "Refresh token revoked (invalid_grant) — terminal for this session"
+private const val TERMINAL_MESSAGE = "This session can no longer be refreshed"
 
 @Serializable
 internal data class TokenResponse(

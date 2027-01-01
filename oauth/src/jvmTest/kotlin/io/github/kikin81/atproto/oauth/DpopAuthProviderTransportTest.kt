@@ -203,9 +203,37 @@ class DpopAuthProviderTransportTest {
         assertEquals("rt_third", f.store.session?.refreshToken)
     }
 
+    private val otherSubject: suspend (TokenEndpointRequest) -> TokenEndpointResponse = {
+        TokenEndpointResponse(
+            status = 200,
+            body = """{"access_token":"at_other","refresh_token":"rt_other","token_type":"DPoP","sub":"did:plc:other"}""",
+        )
+    }
+
+    @Test
+    fun mismatchedSubjectEndsTheLoginWithoutReplayingTheConsumedToken() = runTest {
+        val nonce = error(400, "use_dpop_nonce", TokenEndpointResponseOrigin.AuthorizationServer, nonce = "n1")
+        for ((tracking, script) in listOf(false to arrayOf(otherSubject), true to arrayOf(nonce, otherSubject))) {
+            val f = fixture(tracksRefreshOutcome = tracking, script = script)
+            assertFailsWith<OAuthAccountMismatchException> { f.refresh() }
+            assertNull(f.store.session)
+            assertFailsWith<OAuthSessionExpiredException> { f.refresh() }
+            assertEquals(script.size, f.transport.requests.size)
+            assertEquals(1, f.store.clearCalls)
+        }
+    }
+
+    @Test
+    fun aRefreshSubjectDoesNotConflictWithAnUnknownDid() = runTest {
+        val f = fixture(session = { it.copy(did = null) }, script = arrayOf(otherSubject))
+        assertTrue(f.refresh())
+        assertEquals("rt_other", f.store.session?.refreshToken)
+        assertEquals(0, f.store.clearCalls)
+    }
+
     @Test
     fun lateRefreshResultsCannotReplaceOrClearANewLoginForTheSameDid() = runTest {
-        for (response in listOf(success(), error(400, "invalid_grant", TokenEndpointResponseOrigin.AuthorizationServer))) {
+        for (response in listOf(success(), error(400, "invalid_grant", TokenEndpointResponseOrigin.AuthorizationServer), otherSubject)) {
             lateinit var f: Fixture
             lateinit var replacement: OAuthSession
             f = fixture(
@@ -222,7 +250,11 @@ class DpopAuthProviderTransportTest {
                 }),
             )
 
-            assertFalse(f.refresh())
+            if (response === otherSubject) {
+                assertFailsWith<OAuthAccountMismatchException> { f.refresh() }
+            } else {
+                assertFalse(f.refresh())
+            }
             assertEquals(replacement, f.store.session)
             assertEquals(0, f.store.clearCalls)
         }
