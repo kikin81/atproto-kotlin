@@ -184,7 +184,10 @@ class DpopAuthProvider(
      * survives a process restart. Written and read under [refreshMutex].
      */
     private var priorRefreshOutcomeUnknown = session.refreshInDoubt
-    private var unsavedRotation = false
+
+    // A failed save might have committed. Under refreshMutex, reject only token
+    // pairs we replaced, never an unrelated rotation from another provider.
+    private val staleTokens = mutableSetOf<Pair<String, String>>()
 
     // Direct callers may supply the first session before anything has been stored.
     // AtOAuth clients always have an established login, even before their first 401.
@@ -437,7 +440,11 @@ class DpopAuthProvider(
      * [pdsNonce], which may be fresher locally than in the store.
      */
     private fun adoptStoredSessionIfRotated(stored: OAuthSession): Boolean {
-        if (unsavedRotation || (stored.refreshToken == session.refreshToken && stored.accessToken == session.accessToken)) return false
+        // Keep at most the observed stale pair across consecutive failed saves.
+        // A subsequent rotation may also spend the pair currently in memory.
+        staleTokens.removeAll { (access, refresh) -> access != stored.accessToken || refresh != stored.refreshToken }
+        if (staleTokens.isNotEmpty()) return false
+        if (stored.refreshToken == session.refreshToken && stored.accessToken == session.accessToken) return false
         session = stored
         authServerNonce = stored.authServerNonce
         signer.clockOffsetSeconds = stored.clockOffsetSeconds
@@ -458,6 +465,7 @@ class DpopAuthProvider(
     private suspend fun saveIfLinked(): Boolean = sessionMutationMutex.withLock {
         if (linkedSession() == null) return false
         sessionStore.save(session)
+        staleTokens.clear()
         requireStoredLogin = true
         true
     }
@@ -656,6 +664,7 @@ class DpopAuthProvider(
         response.dpopNonce?.takeIf { it.isNotBlank() }?.let { authServerNonce = it }
         // A successful response spent the previous token. Keep the replacement
         // before even reading the store: the identity check itself can fail.
+        staleTokens += session.accessToken to session.refreshToken
         session = session.copy(
             accessToken = tokenResponse.access_token,
             refreshToken = tokenResponse.refresh_token ?: session.refreshToken,
@@ -672,7 +681,6 @@ class DpopAuthProvider(
                 ?: response.clientAuthKid.takeIf { response.clientAuthMethod == CLIENT_AUTH_PRIVATE_KEY_JWT },
             accessTokenExpiresAt = if (response.replayed) null else tokenResponse.expiresAt(),
         )
-        unsavedRotation = true
         return persistRotatedSession()
     }
 
@@ -683,7 +691,7 @@ class DpopAuthProvider(
      * replaying the consumed refresh token (reuse detection → session
      * revocation). A persist that fails both attempts is reported through
      * [onPersistFailure] and otherwise swallowed — the in-memory session
-     * remains the source of truth for this provider's lifetime.
+     * stays authoritative until a newer stored rotation is observed.
      */
     private suspend fun persistRotatedSession(): Boolean {
         try {
@@ -701,7 +709,6 @@ class DpopAuthProvider(
                 return true
             }
         }
-        unsavedRotation = false
         return true
     }
 

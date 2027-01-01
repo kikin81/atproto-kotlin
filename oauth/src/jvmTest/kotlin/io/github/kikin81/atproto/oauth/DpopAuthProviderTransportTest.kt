@@ -24,12 +24,16 @@ class DpopAuthProviderTransportTest {
         var session: OAuthSession? = null
         var clearCalls = 0
         var failReads = false
+        var failBeforeSave = false
+        var failAfterSave = false
         override suspend fun load(): OAuthSession? {
             if (failReads) throw IOException("session store unavailable")
             return session
         }
         override suspend fun save(session: OAuthSession) {
+            if (failBeforeSave) throw IOException("write failed")
             this.session = session
+            if (failAfterSave) throw IOException("write acknowledgement lost")
         }
         override suspend fun clear() {
             clearCalls++
@@ -57,10 +61,11 @@ class DpopAuthProviderTransportTest {
         origin: TokenEndpointResponseOrigin = TokenEndpointResponseOrigin.AuthorizationServer,
         kid: String? = null,
         method: String? = null,
+        token: String = "new",
     ): suspend (TokenEndpointRequest) -> TokenEndpointResponse = {
         TokenEndpointResponse(
             status = 200,
-            body = """{"access_token":"at_new","refresh_token":"rt_new","token_type":"DPoP"}""",
+            body = """{"access_token":"at_$token","refresh_token":"rt_$token","token_type":"DPoP"}""",
             origin = origin,
             clientAuthKid = kid,
             clientAuthMethod = method,
@@ -144,6 +149,58 @@ class DpopAuthProviderTransportTest {
             assertEquals("rt_new", f.transport.requests.last().formParameters["refresh_token"])
             assertEquals("rt_new", f.store.session?.refreshToken)
         }
+    }
+
+    @Test
+    fun refreshAdoptsAnotherProvidersRotationAfterACommittedSaveThrows() = runTest {
+        val f = fixture(tracksRefreshOutcome = false, script = arrayOf(success()))
+        f.store.failAfterSave = true
+        assertTrue(f.refresh())
+        assertEquals("rt_new", f.store.session?.refreshToken)
+        f.store.failAfterSave = false
+        f.rotateFromAnotherProvider()
+
+        assertTrue(f.refresh())
+        assertEquals(1, f.transport.requests.size)
+        assertEquals("DPoP at_latest", f.provider.authHeaders("GET", "https://pds.test")["Authorization"])
+    }
+
+    @Test
+    fun nonceWritePreservesAnotherProvidersRotationAfterALaterMarkSucceeds() = runTest {
+        val f = fixture(script = arrayOf(success(), { throw IOException("response lost") }))
+        f.store.failBeforeSave = true
+        assertTrue(f.refresh())
+        assertEquals("rt_old", f.store.session?.refreshToken)
+        f.store.failBeforeSave = false
+        assertFailsWith<OAuthRefreshFailedException> { f.refresh() }
+        assertEquals(true, f.store.session?.refreshInDoubt)
+        f.rotateFromAnotherProvider()
+
+        assertTrue(f.provider.onUnauthorized(mapOf("DPoP-Nonce" to "fresh")))
+        assertEquals("rt_latest", f.store.session?.refreshToken)
+        assertEquals("fresh", f.store.session?.pdsNonce)
+    }
+
+    private suspend fun Fixture.rotateFromAnotherProvider() {
+        val other = ScriptedTransport(store, script = mutableListOf(success(token = "latest")))
+        val provider = DpopAuthProvider(assertNotNull(store.session), signer, store, other)
+        assertTrue(provider.onUnauthorized(mapOf("WWW-Authenticate" to """DPoP error="invalid_token"""")))
+        assertEquals("rt_new", other.requests.single().formParameters["refresh_token"])
+        assertEquals("rt_latest", store.session?.refreshToken)
+    }
+
+    @Test
+    fun consecutiveFailedSavesNeverRestoreTheOriginalStoredTokens() = runTest {
+        val f = fixture(tracksRefreshOutcome = false, script = arrayOf(success(), success(token = "second"), success(token = "third")))
+        f.store.failBeforeSave = true
+        assertTrue(f.refresh())
+        assertTrue(f.refresh())
+        assertEquals("rt_old", f.store.session?.refreshToken)
+        f.store.failBeforeSave = false
+
+        assertTrue(f.refresh())
+        assertEquals(listOf("rt_old", "rt_new", "rt_second"), f.transport.requests.map { it.formParameters["refresh_token"] })
+        assertEquals("rt_third", f.store.session?.refreshToken)
     }
 
     @Test
@@ -345,6 +402,68 @@ class DpopAuthProviderTransportTest {
         assertTrue(f.refresh())
         assertTrue(f.transport.requests[1].outcomeInDoubt, "The retry must tell the transport the token may be spent")
         assertEquals(false, f.store.session?.refreshInDoubt)
+    }
+
+    @Test
+    fun malformedSuccessLeavesTheNextRefreshInDoubtOnlyForTrackingTransports() = runTest {
+        for (tracking in listOf(true, false)) {
+            val f = fixture(
+                tracksRefreshOutcome = tracking,
+                script = arrayOf({ TokenEndpointResponse(status = 200, body = "{") }, success()),
+            )
+
+            assertFailsWith<OAuthRefreshFailedException> { f.refresh() }
+            assertEquals(tracking, f.store.session?.refreshInDoubt)
+            assertTrue(f.refresh())
+            assertEquals(listOf(false, tracking), f.transport.requests.map { it.outcomeInDoubt })
+            assertEquals("rt_old", f.transport.requests.last().formParameters["refresh_token"])
+            assertEquals(false, f.store.session?.refreshInDoubt)
+        }
+    }
+
+    @Test
+    fun replayedLifetimeDoesNotPreventRefreshOnBareUnauthorized() = runTest {
+        for (replayed in listOf(true, false)) {
+            val response = TokenEndpointResponse(
+                status = 200,
+                body = """{"access_token":"${expiredJwt()}","refresh_token":"rt_rotated","token_type":"DPoP","expires_in":3600}""",
+                replayed = replayed,
+            )
+            val f = fixture(script = arrayOf({ response }, success()))
+
+            assertTrue(f.refresh())
+            if (replayed) {
+                assertNull(f.store.session?.accessTokenExpiresAt)
+                assertTrue(f.provider.onUnauthorized(emptyMap()))
+                assertEquals("rt_rotated", f.transport.requests.last().formParameters["refresh_token"])
+            } else {
+                assertNotNull(f.store.session?.accessTokenExpiresAt)
+                assertFalse(f.provider.onUnauthorized(emptyMap()))
+                assertEquals(1, f.transport.requests.size)
+            }
+        }
+    }
+
+    @Test
+    fun onlyFreshRefreshResponsesRecalibrateTheClock() = runTest {
+        for (replayed in listOf(true, false)) {
+            val response = TokenEndpointResponse(
+                status = 200,
+                body = """{"access_token":"at_new","refresh_token":"rt_new","token_type":"DPoP"}""",
+                serverDate = "Wed, 21 Oct 2015 07:28:00 GMT",
+                replayed = replayed,
+            )
+            val f = fixture(script = arrayOf({ response }))
+            f.signer.clockOffsetSeconds = 120L
+
+            assertTrue(f.refresh())
+            if (replayed) {
+                assertEquals(120L, f.signer.clockOffsetSeconds)
+            } else {
+                assertTrue(f.signer.clockOffsetSeconds < 0, "The same Date must calibrate a fresh response")
+            }
+            assertEquals(f.signer.clockOffsetSeconds, f.store.session?.clockOffsetSeconds)
+        }
     }
 
     @Test
