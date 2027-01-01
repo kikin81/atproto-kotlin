@@ -21,6 +21,10 @@ import kotlin.time.Clock
 // Serialize SDK read/modify/write operations, never discovery or network requests.
 internal val sessionMutationMutex = Mutex()
 
+// Keep pending saves and load-and-clear atomic across clients in this process,
+// including clients with separate wrappers around the same pending login.
+private val pendingMutex = Mutex()
+
 /**
  * AT Protocol OAuth 2.0 flow orchestrator for public clients.
  *
@@ -162,7 +166,6 @@ class AtOAuth(
 
     private val transport: TokenEndpointTransport =
         tokenTransport ?: DirectTokenEndpointTransport(httpClient = httpClient, singleUseHttpClient = tokenHttpClient)
-    private val pendingMutex = Mutex()
 
     /**
      * Starts the OAuth login flow.

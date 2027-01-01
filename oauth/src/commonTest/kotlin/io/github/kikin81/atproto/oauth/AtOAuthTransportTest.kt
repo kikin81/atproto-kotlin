@@ -188,6 +188,38 @@ class AtOAuthTransportTest {
     }
 
     @Test
+    fun concurrentClientsCanExchangeTheSamePendingLoginOnlyOnce() = runTest {
+        val backing = InMemoryPendingAuthStore()
+        val clearing = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val pending = object : PendingAuthStore by backing {
+            override suspend fun clear() {
+                clearing.complete(Unit)
+                release.await()
+                backing.clear()
+            }
+        }
+        val transport = FakeTransport()
+        val first = oauth(transport, pendingStore = pending)
+        val second = oauth(transport, pendingStore = backing)
+        first.beginLogin("alice.test")
+        val redirect = redirectFor(backing)
+
+        val callback = async { first.completeLogin(redirect) }
+        clearing.await()
+        // Enter the second callback while the first has loaded but not cleared the record.
+        val duplicate = async(start = CoroutineStart.UNDISPATCHED) {
+            runCatching { second.completeLogin(redirect) }
+        }
+        release.complete(Unit)
+        callback.await()
+        val result = duplicate.await()
+        assertEquals(1, transport.of(TokenEndpointRequestKind.CodeExchange).size)
+        assertTrue(result.exceptionOrNull() is OAuthException)
+        assertNull(backing.load())
+    }
+
+    @Test
     fun confidentialSignInStoresIssuerMethodAndKey() = runTest {
         val pendingStore = InMemoryPendingAuthStore()
         val sessionStore = InMemorySessionStore()

@@ -149,9 +149,9 @@ class DpopAuthProvider(
         onPersistFailure: (Throwable) -> Unit = {},
     ) : this(session, signer, sessionStore, refreshClient, json, onPersistFailure, RefreshCooldown())
 
-    // A signup session can lack a DID until resolution completes; with no
-    // account key to share, it keeps a lock of its own.
-    private val refreshMutex = session.did?.let(RefreshLocks::forDid) ?: Mutex()
+    private val refreshState = RefreshLocks.forDid(session.did)
+    private val refreshMutex = refreshState.mutex
+    private val loginKey = LoginKey(session.clientId, session.issuer, session.pdsUrl, session.tokenEndpoint, sha256(session.dpopPublicKey).base64Url())
 
     /**
      * Latches before clearing a revoked or mismatched session.
@@ -186,10 +186,6 @@ class DpopAuthProvider(
      * survives a process restart. Written and read under [refreshMutex].
      */
     private var priorRefreshOutcomeUnknown = session.refreshInDoubt
-
-    // A failed save might have committed. Under refreshMutex, reject only token
-    // pairs we replaced, never an unrelated rotation from another provider.
-    private val staleTokens = mutableSetOf<Pair<String, String>>()
 
     // Direct callers may supply the first session before anything has been stored.
     // AtOAuth clients always have an established login, even before their first 401.
@@ -441,11 +437,29 @@ class DpopAuthProvider(
      * [pdsNonce], which may be fresher locally than in the store.
      */
     private fun adoptStoredSessionIfRotated(stored: OAuthSession): Boolean {
-        // Keep at most the observed stale pair across consecutive failed saves.
-        // A subsequent rotation may also spend the pair currently in memory.
-        staleTokens.removeAll { (access, refresh) -> access != stored.accessToken || refresh != stored.refreshToken }
-        if (staleTokens.isNotEmpty()) return false
-        if (stored.refreshToken == session.refreshToken && stored.accessToken == session.accessToken) return false
+        refreshState.pending[loginKey]?.let { rotation ->
+            // A save may have committed before throwing. Keep only the stale pair
+            // still visible in the store, even across consecutive failed saves.
+            val observed = stored.tokenFingerprint()
+            rotation.replaced.removeAll { it != observed }
+            if (rotation.replaced.isNotEmpty()) {
+                // Only the holder of the replacement can repair this login. A
+                // stale peer must neither spend the token nor write its nonces.
+                if (session.tokenFingerprint() != rotation.replacement) {
+                    throw OAuthRefreshFailedException("Waiting for the rotated session to be saved")
+                }
+                return false
+            }
+            refreshState.pending.remove(loginKey)
+        }
+        if (stored.refreshToken == session.refreshToken && stored.accessToken == session.accessToken) {
+            // Another provider may have lost a response without changing tokens.
+            if (stored.refreshInDoubt) {
+                priorRefreshOutcomeUnknown = true
+                if (!session.refreshInDoubt) session = session.copy(refreshInDoubt = true)
+            }
+            return false
+        }
         session = stored
         authServerNonce = stored.authServerNonce
         signer.clockOffsetSeconds = stored.clockOffsetSeconds
@@ -466,7 +480,7 @@ class DpopAuthProvider(
     private suspend fun saveIfLinked(): Boolean = sessionMutationMutex.withLock {
         if (linkedSession() == null) return false
         sessionStore.save(session)
-        staleTokens.clear()
+        refreshState.pending.remove(loginKey)
         requireStoredLogin = true
         true
     }
@@ -674,7 +688,7 @@ class DpopAuthProvider(
         response.dpopNonce?.takeIf { it.isNotBlank() }?.let { authServerNonce = it }
         // A successful response spent the previous token. Keep the replacement
         // before even reading the store: the identity check itself can fail.
-        staleTokens += session.accessToken to session.refreshToken
+        val previous = session.tokenFingerprint()
         session = session.copy(
             accessToken = tokenResponse.access_token,
             refreshToken = tokenResponse.refresh_token ?: session.refreshToken,
@@ -691,6 +705,9 @@ class DpopAuthProvider(
                 ?: response.clientAuthKid.takeIf { response.clientAuthMethod == CLIENT_AUTH_PRIVATE_KEY_JWT },
             accessTokenExpiresAt = if (response.replayed) null else tokenResponse.expiresAt(),
         )
+        val replaced = refreshState.pending[loginKey]?.replaced ?: mutableSetOf()
+        replaced += previous
+        refreshState.pending[loginKey] = PendingRotation(replaced, session.tokenFingerprint())
         return persistRotatedSession()
     }
 
@@ -728,6 +745,7 @@ class DpopAuthProvider(
         sessionTerminallyExpired = true
         sessionMutationMutex.withLock {
             if (linkedSession() != null) sessionStore.clear()
+            refreshState.pending.remove(loginKey)
         }
     }
 
@@ -828,12 +846,26 @@ private val CHALLENGE_ERROR = Regex("""\berror\s*=\s*(?:"([^"]*)"|([^\s,"]+))"""
  * from the same session POST the same single-use refresh token at once.
  */
 private object RefreshLocks {
-    private val locks = MutableStateFlow<Map<String, Mutex>>(emptyMap())
+    private val locks = MutableStateFlow<Map<String?, RefreshState>>(emptyMap())
 
-    fun forDid(did: String): Mutex = locks.value[did] ?: locks.updateAndGet { current ->
-        if (did in current) current else current + (did to Mutex())
+    fun forDid(did: String?): RefreshState = locks.value[did] ?: locks.updateAndGet { current ->
+        if (did in current) current else current + (did to RefreshState())
     }.getValue(did)
 }
+
+// Access pending only under mutex. A relink uses a new DPoP key, even for
+// the same DID. Never keep credentials or references to live providers here.
+private class RefreshState {
+    val mutex = Mutex()
+    val pending = mutableMapOf<LoginKey, PendingRotation>()
+}
+
+// Mirrors OAuthSession.sameLogin; the enclosing lock already identifies the DID.
+private data class LoginKey(val clientId: String?, val issuer: String?, val pdsUrl: String?, val endpoint: String, val keyHash: String)
+
+private class PendingRotation(val replaced: MutableSet<String>, val replacement: String)
+
+private fun OAuthSession.tokenFingerprint(): String = sha256("${accessToken.length}:$accessToken$refreshToken".encodeToByteArray()).base64Url()
 
 /** A refresh that failed without ending the session, and how long the next one waits because of it. */
 private class FailedRefresh(

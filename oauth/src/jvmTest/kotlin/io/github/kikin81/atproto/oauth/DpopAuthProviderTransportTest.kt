@@ -151,6 +151,65 @@ class DpopAuthProviderTransportTest {
         }
     }
 
+    private fun Fixture.peer(): DpopAuthProvider {
+        val stored = assertNotNull(store.session)
+        val freshSigner = DpopSigner.fromExported(DpopSigner.ExportedKeyPair(stored.dpopPrivateKey, stored.dpopPublicKey))
+        return DpopAuthProvider(stored, freshSigner, store, transport).apply { requireStoredLogin = true }
+    }
+
+    @Test
+    fun stalePeersCannotReplayOrWriteNoncesUntilTheRotationIsSaved() = runTest {
+        for (tracking in listOf(false, true)) {
+            lateinit var f: Fixture
+            f = fixture(
+                tracksRefreshOutcome = tracking,
+                script = arrayOf(
+                    { request ->
+                        f.store.failBeforeSave = true
+                        success()(request)
+                    },
+                    error(400, "invalid_grant", TokenEndpointResponseOrigin.AuthorizationServer),
+                ),
+            )
+            val challenge = mapOf("WWW-Authenticate" to """DPoP error="invalid_token"""")
+            val existing = f.peer()
+            assertTrue(f.refresh())
+            f.store.failBeforeSave = false
+            val stale = assertNotNull(f.store.session)
+            assertEquals("rt_old", stale.refreshToken)
+            // A second login for the DID must neither inherit nor clear this guard.
+            val unrelated = fixture(session = { it.copy(did = stale.did, accessToken = stale.accessToken) }, script = arrayOf(success()))
+            assertTrue(unrelated.refresh())
+            val peers = listOf(existing, f.peer())
+            for (peer in peers) {
+                assertFailsWith<OAuthRefreshFailedException> { peer.onUnauthorized(challenge) }
+                assertFailsWith<OAuthRefreshFailedException> { peer.onUnauthorized(mapOf("DPoP-Nonce" to "stale")) }
+                assertEquals(stale, f.store.session)
+            }
+
+            // The holder can repair the store. Both peers then adopt the new pair.
+            assertTrue(f.provider.onUnauthorized(mapOf("DPoP-Nonce" to "fresh")))
+            assertEquals("rt_new", f.store.session?.refreshToken)
+            for (peer in peers) {
+                assertTrue(peer.onUnauthorized(challenge))
+                assertEquals("DPoP at_new", peer.authHeaders("GET", "https://pds.test")["Authorization"])
+            }
+            assertEquals(1, f.transport.requests.size)
+            assertEquals(0, f.store.clearCalls)
+        }
+    }
+
+    @Test
+    fun peerPreservesAnUncertainRefreshEvenWhenOnlyTheStoredFlagChanged() = runTest {
+        val f = fixture(session = { it.copy(accessToken = "opaque") }, script = arrayOf({ throw IOException("response lost") }, success()))
+        val peer = f.peer()
+        assertFailsWith<OAuthRefreshFailedException> { f.refresh() }
+        assertTrue(peer.onUnauthorized(mapOf("DPoP-Nonce" to "fresh")))
+        assertEquals(true, f.store.session?.refreshInDoubt)
+        assertTrue(peer.onUnauthorized(mapOf("WWW-Authenticate" to """DPoP error="invalid_token"""")))
+        assertTrue(f.transport.requests.last().outcomeInDoubt)
+    }
+
     @Test
     fun refreshAdoptsAnotherProvidersRotationAfterACommittedSaveThrows() = runTest {
         val f = fixture(tracksRefreshOutcome = false, script = arrayOf(success()))
