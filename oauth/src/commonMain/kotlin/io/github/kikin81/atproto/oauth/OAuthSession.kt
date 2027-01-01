@@ -27,6 +27,7 @@ import kotlinx.serialization.Serializable
  * every one of those writes.
  */
 @Serializable
+@OptIn(ExperimentalVersionOverloading::class)
 data class OAuthSession(
     val accessToken: String,
     val refreshToken: String,
@@ -67,11 +68,10 @@ data class OAuthSession(
      * [TokenEndpointTransport.tracksRefreshOutcome] is set.
      */
     val refreshInDoubt: Boolean = false,
+    /** Device-clock expiry in epoch seconds from `expires_in`, or `null` when not supplied. */
+    @IntroducedAt("11.2.0")
+    val accessTokenExpiresAt: Long? = null,
 ) {
-    // Serialized device-epoch hint from expires_in. Keep the existing JVM constructor
-    // and copy signatures intact; only a new grant or rotation changes the expiry.
-    internal var accessTokenExpiresAt: Long? = null
-
     /** A new login can use the same DID, but not the previous proof-of-possession key. */
     fun sameLogin(other: OAuthSession?): Boolean = other != null &&
         did == other.did &&
@@ -80,18 +80,6 @@ data class OAuthSession(
         pdsUrl == other.pdsUrl &&
         tokenEndpoint == other.tokenEndpoint &&
         dpopPublicKey.contentEquals(other.dpopPublicKey)
-
-    internal fun withState(
-        refreshInDoubt: Boolean = this.refreshInDoubt,
-        authServerNonce: String? = this.authServerNonce,
-        pdsNonce: String? = this.pdsNonce,
-        clockOffsetSeconds: Long = this.clockOffsetSeconds,
-    ): OAuthSession = copy(
-        refreshInDoubt = refreshInDoubt,
-        authServerNonce = authServerNonce,
-        pdsNonce = pdsNonce,
-        clockOffsetSeconds = clockOffsetSeconds,
-    ).also { it.accessTokenExpiresAt = accessTokenExpiresAt }
 
     // Overridden only because a data class compares ByteArray fields by
     // reference; every field takes part, the keys by content. See the class

@@ -453,6 +453,15 @@ class DpopAuthProvider(
         return stored.takeIf(session::sameLogin)
     }
 
+    // A provider's DID lock does not protect the slot from another account's
+    // login or from logout. Recheck inside every write, including retries.
+    private suspend fun saveIfLinked(): Boolean = sessionMutationMutex.withLock {
+        if (linkedSession() == null) return false
+        sessionStore.save(session)
+        requireStoredLogin = true
+        true
+    }
+
     /**
      * An expires_in lifetime uses the device clock; an older JWT's exp uses the server clock.
      * Without either hint, avoid spending a refresh token on a nonce challenge.
@@ -485,9 +494,9 @@ class DpopAuthProvider(
     }
 
     private suspend fun refreshTokens(): Boolean {
-        val response = sendRefresh(failureContext = "")
-        if (linkedSession() == null) return false
+        val response = sendRefresh(failureContext = "") ?: return false
         if (response.isSuccess()) return applyRefreshResponse(response)
+        if (linkedSession() == null) return false
 
         // Classify before deciding to retry: both the nonce-retry decision and
         // the terminal split need the `error` field.
@@ -517,9 +526,9 @@ class DpopAuthProvider(
     }
 
     private suspend fun refreshTokensWithNonce(): Boolean {
-        val response = sendRefresh(failureContext = " (nonce retry)")
-        if (linkedSession() == null) return false
+        val response = sendRefresh(failureContext = " (nonce retry)") ?: return false
         if (response.isSuccess()) return applyRefreshResponse(response)
+        if (linkedSession() == null) return false
         failRefresh(response, parseErrorField(response))
     }
 
@@ -537,14 +546,14 @@ class DpopAuthProvider(
         json.parseToJsonElement(response.body).jsonObject["error"]?.jsonPrimitive?.content
     }.getOrNull()
 
-    private suspend fun sendRefresh(failureContext: String): TokenEndpointResponse {
+    private suspend fun sendRefresh(failureContext: String): TokenEndpointResponse? {
         val proof = signer.sign(
             method = "POST",
             url = session.tokenEndpoint,
             nonce = authServerNonce,
         )
         val outcomeInDoubt = priorRefreshOutcomeUnknown
-        markRefreshInDoubt()
+        if (!markRefreshInDoubt()) return null
         val response = try {
             refreshTransport.send(
                 TokenEndpointRequest(
@@ -578,7 +587,7 @@ class DpopAuthProvider(
             // routes that are perfectly safe for it.
             if (notSent) {
                 priorRefreshOutcomeUnknown = outcomeInDoubt
-                if (!outcomeInDoubt && linkedSession() != null) clearRefreshInDoubt()
+                if (!outcomeInDoubt) clearRefreshInDoubt()
             }
             val notConsumed = if (notSent) " (request not sent; refresh token not consumed)" else ""
             throw OAuthRefreshFailedException("Refresh request failed$failureContext$notConsumed", e)
@@ -597,14 +606,13 @@ class DpopAuthProvider(
      * route that would replay it. A no-op for a transport that does not ask
      * for this, and when the mark is already on disk (a nonce retry).
      */
-    private suspend fun markRefreshInDoubt() {
-        if (!refreshTransport.tracksRefreshOutcome) return
+    private suspend fun markRefreshInDoubt(): Boolean {
+        if (!refreshTransport.tracksRefreshOutcome) return true
         priorRefreshOutcomeUnknown = true
-        if (session.refreshInDoubt) return
-        session = session.withState(refreshInDoubt = true, authServerNonce = authServerNonce, pdsNonce = pdsNonce)
+        if (session.refreshInDoubt) return true
+        session = session.copy(refreshInDoubt = true, authServerNonce = authServerNonce, pdsNonce = pdsNonce)
         try {
-            sessionStore.save(session)
-            requireStoredLogin = true
+            return saveIfLinked()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -612,6 +620,7 @@ class DpopAuthProvider(
             // cannot take this write is reported, not allowed to strand the
             // session on an expired access token.
             onPersistFailure(e)
+            return true
         }
     }
 
@@ -644,6 +653,8 @@ class DpopAuthProvider(
         }
         signer.calibrateClockFromHeader(response.serverDate)
         response.dpopNonce?.takeIf { it.isNotBlank() }?.let { authServerNonce = it }
+        // A successful response spent the previous token. Keep the replacement
+        // before even reading the store: the identity check itself can fail.
         session = session.copy(
             accessToken = tokenResponse.access_token,
             refreshToken = tokenResponse.refresh_token ?: session.refreshToken,
@@ -658,10 +669,10 @@ class DpopAuthProvider(
             // different key.
             clientAuthKid = session.clientAuthKid
                 ?: response.clientAuthKid.takeIf { response.clientAuthMethod == CLIENT_AUTH_PRIVATE_KEY_JWT },
-        ).apply { accessTokenExpiresAt = tokenResponse.expiresAt() }
+            accessTokenExpiresAt = tokenResponse.expiresAt(),
+        )
         unsavedRotation = true
-        persistRotatedSession()
-        return true
+        return persistRotatedSession()
     }
 
     /**
@@ -673,28 +684,24 @@ class DpopAuthProvider(
      * [onPersistFailure] and otherwise swallowed — the in-memory session
      * remains the source of truth for this provider's lifetime.
      */
-    private suspend fun persistRotatedSession() {
-        val firstFailure = try {
-            sessionStore.save(session)
-            requireStoredLogin = true
-            unsavedRotation = false
-            return
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e
-        }
+    private suspend fun persistRotatedSession(): Boolean {
         try {
-            if (linkedSession() == null) return
-            sessionStore.save(session)
-            requireStoredLogin = true
-            unsavedRotation = false
+            if (!saveIfLinked()) return false
         } catch (e: CancellationException) {
             throw e
-        } catch (retryFailure: Exception) {
-            retryFailure.addSuppressed(firstFailure)
-            onPersistFailure(retryFailure)
+        } catch (firstFailure: Exception) {
+            try {
+                if (!saveIfLinked()) return false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (retryFailure: Exception) {
+                retryFailure.addSuppressed(firstFailure)
+                onPersistFailure(retryFailure)
+                return true
+            }
         }
+        unsavedRotation = false
+        return true
     }
 
     /**
@@ -722,7 +729,9 @@ class DpopAuthProvider(
             // Latch BEFORE clearing so any waiter that acquires the mutex next
             // short-circuits instead of replaying this now-dead token.
             sessionTerminallyExpired = true
-            sessionStore.clear()
+            sessionMutationMutex.withLock {
+                if (linkedSession() != null) sessionStore.clear()
+            }
             throw OAuthSessionExpiredException("Refresh token revoked (invalid_grant, HTTP $status)")
         }
         clearRefreshInDoubt()
@@ -739,10 +748,9 @@ class DpopAuthProvider(
      */
     private suspend fun clearRefreshInDoubt() {
         if (!session.refreshInDoubt) return
-        session = session.withState(refreshInDoubt = false)
+        session = session.copy(refreshInDoubt = false)
         try {
-            sessionStore.save(session)
-            requireStoredLogin = true
+            saveIfLinked()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -768,7 +776,7 @@ class DpopAuthProvider(
             // the very next request, re-arming the reuse-detection loop.
             if (sessionTerminallyExpired) return
             adoptStoredSessionIfRotated(linkedSession() ?: return)
-            session = session.withState(authServerNonce = authServerNonce, pdsNonce = pdsNonce, clockOffsetSeconds = signer.clockOffsetSeconds)
+            session = session.copy(authServerNonce = authServerNonce, pdsNonce = pdsNonce, clockOffsetSeconds = signer.clockOffsetSeconds)
             persistRotatedSession()
         }
     }
@@ -800,7 +808,7 @@ private val CHALLENGE_ERROR = Regex("""\berror\s*=\s*(?:"([^"]*)"|([^\s,"]+))"""
 private object RefreshLocks {
     private val locks = MutableStateFlow<Map<String, Mutex>>(emptyMap())
 
-    fun forDid(did: String): Mutex = locks.updateAndGet { current ->
+    fun forDid(did: String): Mutex = locks.value[did] ?: locks.updateAndGet { current ->
         if (did in current) current else current + (did to Mutex())
     }.getValue(did)
 }

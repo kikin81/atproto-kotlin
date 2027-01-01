@@ -7,6 +7,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,13 +41,14 @@ class AtOAuthTransportTest {
      * Serves discovery only. Any PAR, token or revoke request reaching this
      * client fails the test: those must go through the transport.
      */
-    private fun discoveryOnlyClient(): HttpClient = HttpClient(
+    private fun discoveryOnlyClient(beforeDid: suspend () -> Unit = {}): HttpClient = HttpClient(
         MockEngine { request ->
             val url = request.url.toString()
             when {
                 url.contains("/.well-known/atproto-did") ->
                     respond(ByteReadChannel("did:plc:testuser"), HttpStatusCode.OK)
-                url.contains("plc.directory/did:plc:testuser") ->
+                url.contains("plc.directory/did:plc:testuser") -> {
+                    beforeDid()
                     respond(
                         ByteReadChannel(
                             """{"id":"did:plc:testuser","alsoKnownAs":["at://alice.test"],"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://pds.test"}]}""",
@@ -52,6 +56,7 @@ class AtOAuthTransportTest {
                         HttpStatusCode.OK,
                         jsonHeaders,
                     )
+                }
                 url.contains("/.well-known/oauth-protected-resource") ->
                     respond(ByteReadChannel("""{"authorization_servers":["https://auth.test"]}"""), HttpStatusCode.OK, jsonHeaders)
                 url.contains("/.well-known/oauth-authorization-server") ->
@@ -115,11 +120,12 @@ class AtOAuthTransportTest {
         transport: TokenEndpointTransport,
         sessionStore: OAuthSessionStore = InMemorySessionStore(),
         pendingStore: PendingAuthStore = InMemoryPendingAuthStore(),
+        httpClient: HttpClient = discoveryOnlyClient(),
     ) = AtOAuth(
         clientMetadataUrl = "https://app.test/meta.json",
         redirectUri = "https://app.test/cb",
         sessionStore = sessionStore,
-        httpClient = discoveryOnlyClient(),
+        httpClient = httpClient,
         pendingStore = pendingStore,
         tokenTransport = transport,
     )
@@ -252,6 +258,76 @@ class AtOAuthTransportTest {
         assertEquals("k1", revoke.clientAuthKid)
         assertEquals("rt_test", revoke.formParameters["token"])
         assertNull(sessionStore.session)
+    }
+
+    @Test
+    fun logoutAndSignupHydrationCannotLeaveARevokedLoginInTheStore() = runTest {
+        for (hydrateFirst in listOf(false, true)) {
+            val store = InMemorySessionStore()
+            val pending = InMemoryPendingAuthStore()
+            val resolving = CompletableDeferred<Unit>()
+            val resolve = CompletableDeferred<Unit>()
+            val client = discoveryOnlyClient {
+                resolving.complete(Unit)
+                resolve.await()
+            }
+            val signup = oauth(FakeTransport(), store, pending, client)
+            signup.beginSignup("auth.test", requirePromptCreateSupport = false)
+            val completion = async { signup.completeLogin(redirectFor(pending)) }
+            resolving.await()
+            assertNull(assertNotNull(store.session).pdsUrl)
+
+            val revoking = CompletableDeferred<Unit>()
+            val revoke = CompletableDeferred<Unit>()
+            val logout = oauth(
+                TokenEndpointTransport {
+                    revoking.complete(Unit)
+                    revoke.await()
+                    TokenEndpointResponse(status = 200, body = "")
+                },
+                store,
+            )
+            val signOut = async { logout.logout() }
+            revoking.await()
+            if (hydrateFirst) {
+                resolve.complete(Unit)
+                completion.await()
+                assertEquals("https://pds.test", store.session?.pdsUrl)
+            }
+            revoke.complete(Unit)
+            signOut.await()
+            resolve.complete(Unit)
+            completion.await()
+            assertNull(store.session)
+        }
+    }
+
+    @Test
+    fun aConcurrentLoginSurvivesASuspendingLogoutClear() = runTest {
+        val backing = InMemorySessionStore()
+        val clearing = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val store = object : OAuthSessionStore by backing {
+            override suspend fun clear() {
+                clearing.complete(Unit)
+                release.await()
+                backing.clear()
+            }
+        }
+        val pending = InMemoryPendingAuthStore()
+        val previous = oauth(FakeTransport(), store, pending)
+        previous.beginLogin("alice.test")
+        previous.completeLogin(redirectFor(pending))
+        val old = assertNotNull(backing.session)
+        val next = oauth(FakeTransport(), backing, pending)
+        next.beginLogin("alice.test")
+        val logout = async { previous.logout() }
+        clearing.await()
+        val login = async(start = CoroutineStart.UNDISPATCHED) { next.completeLogin(redirectFor(pending)) }
+        release.complete(Unit)
+        logout.await()
+        login.await()
+        assertTrue(!old.sameLogin(assertNotNull(backing.session)))
     }
 
     @Test

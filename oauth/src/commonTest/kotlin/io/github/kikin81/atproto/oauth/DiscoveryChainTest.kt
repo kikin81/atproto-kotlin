@@ -8,6 +8,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,13 +22,15 @@ class DiscoveryChainTest {
 
     @Test
     fun fullDiscoveryChainResolvesHandleToAuthServerMetadata() = runTest {
+        var didRequests = 0
         val client = HttpClient(
             MockEngine { request ->
                 when {
                     request.url.toString().contains("/.well-known/atproto-did") ->
                         respond(ByteReadChannel("did:plc:testuser123"), HttpStatusCode.OK)
 
-                    request.url.toString().contains("plc.directory/did:plc:testuser123") ->
+                    request.url.toString().contains("plc.directory/did:plc:testuser123") -> {
+                        didRequests++
                         respond(
                             ByteReadChannel(
                                 """{"id":"did:plc:testuser123","alsoKnownAs":["at://alice.bsky.social"],"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://pds.example.com"}]}""",
@@ -35,6 +38,7 @@ class DiscoveryChainTest {
                             HttpStatusCode.OK,
                             jsonHeaders,
                         )
+                    }
 
                     request.url.toString().contains("/.well-known/oauth-protected-resource") ->
                         respond(
@@ -59,6 +63,7 @@ class DiscoveryChainTest {
 
         val metadata = DiscoveryChain(client).resolve("alice.bsky.social")
 
+        assertEquals(1, didRequests)
         assertEquals("did:plc:testuser123", metadata.did)
         assertEquals("alice.bsky.social", metadata.handle)
         assertEquals("https://pds.example.com", metadata.pdsUrl)
@@ -178,6 +183,57 @@ class DiscoveryChainTest {
             DiscoveryChain(client).resolve("empty.example.com")
         }
         assertTrue(ex.message!!.contains("empty authorization_servers"))
+        val loginError = assertFailsWith<OAuthStartException> {
+            DiscoveryChain(client).resolve("empty.example.com", forLogin = true)
+        }
+        assertEquals(OAuthStartException.Stage.Authorization, loginError.stage)
+    }
+
+    @Test
+    fun loginReportsAuthorizationMetadataFailuresWithoutExposingDiscoveryDetails() = runTest {
+        val did = "did:plc:direct"
+        var status = HttpStatusCode.ServiceUnavailable
+        var metadata = "provider details"
+        val discovery = DiscoveryChain(
+            HttpClient(
+                MockEngine { request ->
+                    when (request.url.host) {
+                        "plc.directory" -> respond(
+                            """{"alsoKnownAs":["at://alice.test"],"service":[{"id":"#atproto_pds","serviceEndpoint":"https://pds.test"}]}""",
+                        )
+                        "pds.test" -> respond("""{"authorization_servers":["https://auth.test"]}""")
+                        "auth.test" -> respond(metadata, status)
+                        else -> error("Unexpected URL: ${request.url}")
+                    }
+                },
+            ),
+        )
+
+        suspend fun assertAuthorizationFailure(detail: String) {
+            val publicError = assertFailsWith<OAuthDiscoveryException> { discovery.resolve(did) }
+            assertTrue(publicError.message!!.contains(detail))
+            val loginError = assertFailsWith<OAuthStartException> { discovery.resolve(did, forLogin = true) }
+            assertEquals(OAuthStartException.Stage.Authorization, loginError.stage)
+            assertFalse(loginError.message!!.contains("auth.test"))
+            assertEquals(null, loginError.cause)
+        }
+
+        assertAuthorizationFailure("503")
+        status = HttpStatusCode.OK
+        metadata = "{}"
+        assertAuthorizationFailure("authorization_endpoint missing")
+        metadata = """{"authorization_endpoint":"https://auth.test/a"}"""
+        assertAuthorizationFailure("token_endpoint missing")
+        metadata = """{"authorization_endpoint":"https://auth.test/a","token_endpoint":"https://auth.test/t"}"""
+        assertAuthorizationFailure("pushed_authorization_request_endpoint missing")
+    }
+
+    @Test
+    fun loginDoesNotTranslateCancellationIntoADiscoveryFailure() = runTest {
+        val client = HttpClient(MockEngine { throw CancellationException("cancelled") })
+        assertFailsWith<CancellationException> {
+            DiscoveryChain(client).resolve("did:plc:direct", forLogin = true)
+        }
     }
 
     @Test

@@ -23,7 +23,11 @@ class DpopAuthProviderTransportTest {
     private class InMemorySessionStore : OAuthSessionStore {
         var session: OAuthSession? = null
         var clearCalls = 0
-        override suspend fun load(): OAuthSession? = session
+        var failReads = false
+        override suspend fun load(): OAuthSession? {
+            if (failReads) throw IOException("session store unavailable")
+            return session
+        }
         override suspend fun save(session: OAuthSession) {
             this.session = session
         }
@@ -120,6 +124,52 @@ class DpopAuthProviderTransportTest {
     }
 
     // --- Who may end a session ---
+
+    @Test
+    fun aReadFailureAfterRotationNeverReplaysTheConsumedToken() = runTest {
+        for (challenge in listOf(false, true)) {
+            lateinit var f: Fixture
+            val rotate: suspend (TokenEndpointRequest) -> TokenEndpointResponse = { request ->
+                f.store.failReads = true
+                success()(request)
+            }
+            val nonce = error(400, "use_dpop_nonce", TokenEndpointResponseOrigin.AuthorizationServer, nonce = "n1")
+            f = fixture(script = if (challenge) arrayOf(nonce, rotate, success()) else arrayOf(rotate, success()))
+
+            assertTrue(f.refresh())
+            assertEquals("rt_old", f.store.session?.refreshToken)
+            assertEquals("DPoP at_new", f.provider.authHeaders("GET", "https://pds.test")["Authorization"])
+            f.store.failReads = false
+            assertTrue(f.refresh())
+            assertEquals("rt_new", f.transport.requests.last().formParameters["refresh_token"])
+            assertEquals("rt_new", f.store.session?.refreshToken)
+        }
+    }
+
+    @Test
+    fun lateRefreshResultsCannotReplaceOrClearANewLoginForTheSameDid() = runTest {
+        for (response in listOf(success(), error(400, "invalid_grant", TokenEndpointResponseOrigin.AuthorizationServer))) {
+            lateinit var f: Fixture
+            lateinit var replacement: OAuthSession
+            f = fixture(
+                script = arrayOf({ request ->
+                    val keys = DpopSigner.generate().exportKeyPair()
+                    replacement = assertNotNull(f.store.session).copy(
+                        dpopPublicKey = keys.publicKeyEncoded,
+                        dpopPrivateKey = keys.privateKeyEncoded,
+                        refreshToken = "relinked",
+                        refreshInDoubt = false,
+                    )
+                    f.store.save(replacement)
+                    response(request)
+                }),
+            )
+
+            assertFalse(f.refresh())
+            assertEquals(replacement, f.store.session)
+            assertEquals(0, f.store.clearCalls)
+        }
+    }
 
     @Test
     fun mediatorOriginInvalidGrantDoesNotClearTheSession() = runTest {

@@ -13,6 +13,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Clock
 
+// Different clients (even different store wrappers) can share a persistence slot.
+// Serialize SDK read/modify/write operations, never discovery or network requests.
+internal val sessionMutationMutex = Mutex()
+
 /**
  * AT Protocol OAuth 2.0 flow orchestrator for public clients.
  *
@@ -266,7 +270,8 @@ class AtOAuth(
             promptValuesSupported = metadata.promptValuesSupported,
             createdAtEpochMillis = nowMillis(),
             clientAuthKid = parResult.clientAuthKid,
-        ).apply { clockOffsetSeconds = signer.clockOffsetSeconds }
+            clockOffsetSeconds = signer.clockOffsetSeconds,
+        )
         pendingMutex.withLock { pendingStore.save(pending) }
 
         // URLBuilder keeps any query the endpoint already carries and
@@ -366,7 +371,8 @@ class AtOAuth(
             // pinning a key then could outlive that key.
             clientAuthKid = exchange.clientAuthKid.takeIf { exchange.clientAuthMethod == CLIENT_AUTH_PRIVATE_KEY_JWT },
             clientAuthMethod = exchange.clientAuthMethod,
-        ).apply { accessTokenExpiresAt = expiresAt }
+            accessTokenExpiresAt = expiresAt,
+        )
 
         when (pending.flowOrigin) {
             FlowOrigin.Login -> {
@@ -376,13 +382,8 @@ class AtOAuth(
                     )
                 }
                 // Login already has fully resolved identity — one write is enough.
-                sessionStore.save(
-                    buildSession(
-                        did = pending.metadata.did,
-                        handle = pending.metadata.handle,
-                        pdsUrl = pending.metadata.pdsUrl,
-                    ),
-                )
+                val login = buildSession(pending.metadata.did, pending.metadata.handle, pending.metadata.pdsUrl)
+                sessionMutationMutex.withLock { sessionStore.save(login) }
             }
             FlowOrigin.Signup -> {
                 val signupDid = tokenResponse.sub
@@ -390,19 +391,16 @@ class AtOAuth(
                 // Crash-resilience: persist tokens + DID before hydration runs. If
                 // the process dies during the bounded backoff below, the session is
                 // recoverable (the consumer can re-resolve identity off the DID).
-                sessionStore.save(buildSession(did = signupDid, handle = null, pdsUrl = null))
+                val signup = buildSession(did = signupDid, handle = null, pdsUrl = null)
+                sessionMutationMutex.withLock { sessionStore.save(signup) }
 
                 val hydrated = DiscoveryChain(httpClient, json).hydrateIdentityFromDid(signupDid)
-                // Re-persist with whatever resolved. If both fields are still null
-                // after the retry budget exhausts, this is effectively a no-op write
-                // — kept for clarity that hydration completed.
-                sessionStore.save(
-                    buildSession(
-                        did = signupDid,
-                        handle = hydrated.handle,
-                        pdsUrl = hydrated.pdsUrl,
-                    ),
-                )
+                sessionMutationMutex.withLock {
+                    // Do not undo logout or replace a newer login while hydration was in flight.
+                    val stored = sessionStore.load() ?: return
+                    if (!signup.sameLogin(stored)) return
+                    sessionStore.save(stored.copy(handle = hydrated.handle, pdsUrl = hydrated.pdsUrl))
+                }
             }
         }
     }
@@ -458,11 +456,22 @@ class AtOAuth(
      * endpoint), the local session is still cleared.
      */
     suspend fun logout() {
-        val session = sessionStore.load() ?: return
+        val session = sessionMutationMutex.withLock { sessionStore.load() } ?: return
         try {
             revokeToken(session)
         } finally {
-            if (session.sameLogin(sessionStore.load())) sessionStore.clear()
+            sessionMutationMutex.withLock {
+                val current = sessionStore.load() ?: return@withLock
+                // Signup can resolve the PDS during revocation. A new login, even
+                // for the same DID, has its own proof-of-possession key.
+                if (current.did == session.did &&
+                    current.clientId == session.clientId &&
+                    current.issuer == session.issuer &&
+                    current.dpopPublicKey.contentEquals(session.dpopPublicKey)
+                ) {
+                    sessionStore.clear()
+                }
+            }
         }
     }
 

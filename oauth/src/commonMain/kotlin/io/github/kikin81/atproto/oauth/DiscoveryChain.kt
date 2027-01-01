@@ -69,13 +69,10 @@ class DiscoveryChain(
 
     internal suspend fun resolve(handleOrDid: String, forLogin: Boolean): AuthServerMetadata {
         val isDid = handleOrDid.startsWith("did:")
-        val did = try {
+        val did = discoveryStage(forLogin, OAuthStartException.Stage.Handle) {
             if (isDid) handleOrDid else resolveHandle(handleOrDid)
-        } catch (e: OAuthDiscoveryException) {
-            if (!forLogin) throw e
-            throw OAuthStartException(OAuthStartException.Stage.Handle)
         }
-        val (handle, pdsUrl) = try {
+        val (handle, pdsUrl) = discoveryStage(forLogin, OAuthStartException.Stage.Identity) {
             val doc = resolveDid(did)
             val handle = if (isDid) {
                 extractHandleFromDidDoc(doc, did)
@@ -83,29 +80,35 @@ class DiscoveryChain(
                 verifyBidirectionalHandle(doc, handleOrDid, did)
                 handleOrDid
             }
-            handle to resolvePds(did)
-        } catch (e: OAuthDiscoveryException) {
-            if (!forLogin) throw e
-            throw OAuthStartException(OAuthStartException.Stage.Identity)
+            handle to extractPdsFromDidDoc(doc, did)
         }
 
-        val authServerUrl = resolveAuthServer(pdsUrl)
-        val metadata = fetchAuthServerMetadata(authServerUrl)
+        return discoveryStage(forLogin, OAuthStartException.Stage.Authorization) {
+            val authServerUrl = resolveAuthServer(pdsUrl)
+            val metadata = fetchAuthServerMetadata(authServerUrl)
 
-        return AuthServerMetadata(
-            issuer = metadata.issuer ?: authServerUrl,
-            authorizationEndpoint = metadata.authorizationEndpoint
-                ?: throw OAuthDiscoveryException("authorization_endpoint missing from auth server metadata at $authServerUrl"),
-            tokenEndpoint = metadata.tokenEndpoint
-                ?: throw OAuthDiscoveryException("token_endpoint missing from auth server metadata at $authServerUrl"),
-            parEndpoint = metadata.pushedAuthorizationRequestEndpoint
-                ?: throw OAuthDiscoveryException("pushed_authorization_request_endpoint missing from auth server metadata at $authServerUrl"),
-            revocationEndpoint = metadata.revocationEndpoint,
-            pdsUrl = pdsUrl,
-            did = did,
-            handle = handle,
-            promptValuesSupported = metadata.promptValuesSupported ?: emptyList(),
-        )
+            AuthServerMetadata(
+                issuer = metadata.issuer ?: authServerUrl,
+                authorizationEndpoint = metadata.authorizationEndpoint
+                    ?: throw OAuthDiscoveryException("authorization_endpoint missing from auth server metadata at $authServerUrl"),
+                tokenEndpoint = metadata.tokenEndpoint
+                    ?: throw OAuthDiscoveryException("token_endpoint missing from auth server metadata at $authServerUrl"),
+                parEndpoint = metadata.pushedAuthorizationRequestEndpoint
+                    ?: throw OAuthDiscoveryException("pushed_authorization_request_endpoint missing from auth server metadata at $authServerUrl"),
+                revocationEndpoint = metadata.revocationEndpoint,
+                pdsUrl = pdsUrl,
+                did = did,
+                handle = handle,
+                promptValuesSupported = metadata.promptValuesSupported ?: emptyList(),
+            )
+        }
+    }
+
+    private inline fun <T> discoveryStage(forLogin: Boolean, stage: OAuthStartException.Stage, block: () -> T): T = try {
+        block()
+    } catch (e: OAuthDiscoveryException) {
+        if (!forLogin) throw e
+        throw OAuthStartException(stage)
     }
 
     /**
@@ -304,16 +307,16 @@ class DiscoveryChain(
      * Public because callers routinely have a DID already — `searchActorsTypeahead`
      * and `getProfile` both return one — and want only this one hop. [resolve]
      * would work but runs the whole chain (handle → DID → PDS → auth server →
-     * metadata), which is four extra round trips for an answer this method gets
-     * in one, and is far too heavy to run per row of a list.
+     * metadata), including two extra requests for authorization metadata.
      *
      * Handles `did:plc` (via `plc.directory`) and `did:web` (via the host's
      * `/.well-known/did.json`). Throws [OAuthDiscoveryException] for an
      * unsupported DID method, an unreachable or malformed document, or a
      * document with no PDS service entry.
      */
-    suspend fun resolvePds(did: String): String {
-        val doc = resolveDid(did)
+    suspend fun resolvePds(did: String): String = extractPdsFromDidDoc(resolveDid(did), did)
+
+    private fun extractPdsFromDidDoc(doc: DidDocument, did: String): String {
         val pdsService = doc.service?.firstOrNull { it.id == "#atproto_pds" }
             ?: throw OAuthDiscoveryException("DID document for '$did' has no #atproto_pds service")
         return pdsService.serviceEndpoint

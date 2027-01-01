@@ -32,6 +32,7 @@ import kotlin.concurrent.Volatile
  *   usefulness is needless exposure.
  */
 @Serializable
+@OptIn(ExperimentalVersionOverloading::class)
 data class PendingAuth(
     val state: String,
     val codeVerifier: String,
@@ -57,10 +58,10 @@ data class PendingAuth(
      * exchange must name the same key.
      */
     val clientAuthKid: String? = null,
+    /** Server time minus device time in seconds, retained across the browser redirect. */
+    @IntroducedAt("11.2.0")
+    val clockOffsetSeconds: Long = 0,
 ) {
-    // Preserve the server's clock calibration across the browser redirect.
-    internal var clockOffsetSeconds: Long = 0
-
     // Full structural equality, with contentEquals for the ByteArray fields
     // (the generated equals would compare those by reference).
     //

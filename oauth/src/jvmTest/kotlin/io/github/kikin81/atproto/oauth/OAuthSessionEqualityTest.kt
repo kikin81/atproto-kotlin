@@ -1,5 +1,6 @@
 package io.github.kikin81.atproto.oauth
 
+import kotlinx.serialization.json.Json
 import java.lang.reflect.Modifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,8 +48,39 @@ class OAuthSessionEqualityTest {
             "clientAuthKid" to base.copy(clientAuthKid = "k2"),
             "clientAuthMethod" to base.copy(clientAuthMethod = "none"),
             "refreshInDoubt" to base.copy(refreshInDoubt = true),
-            "accessTokenExpiresAt" to base.copy().apply { accessTokenExpiresAt = 1234L },
+            "accessTokenExpiresAt" to base.copy(accessTokenExpiresAt = 1234L),
         )
+
+    @Test
+    fun `public session copies preserve stored expiry when updating a nonce`() {
+        val session = base.copy(accessTokenExpiresAt = 1234L)
+        assertEquals(session, session.copy())
+        val updated = session.copy(pdsNonce = "p2")
+        val stored = Json.encodeToString(OAuthSession.serializer(), updated)
+        assertEquals(1234L, Json.decodeFromString(OAuthSession.serializer(), stored).accessTokenExpiresAt)
+    }
+
+    @Test
+    fun `public pending copies preserve clock calibration across the browser redirect`() {
+        val pending = PendingAuth(
+            state = "state",
+            codeVerifier = "verifier",
+            redirectUri = "https://client.test/callback",
+            flowOrigin = "Login",
+            authServerNonce = null,
+            dpopPrivateKey = base.dpopPrivateKey,
+            dpopPublicKey = base.dpopPublicKey,
+            issuer = "https://auth.test",
+            authorizationEndpoint = "https://auth.test/authorize",
+            tokenEndpoint = base.tokenEndpoint,
+            parEndpoint = "https://auth.test/par",
+            clockOffsetSeconds = -180L,
+        )
+        assertEquals(pending, pending.copy())
+        val updated = pending.copy(authServerNonce = "n2")
+        val stored = Json.encodeToString(PendingAuth.serializer(), updated)
+        assertEquals(-180L, Json.decodeFromString(PendingAuth.serializer(), stored).clockOffsetSeconds)
+    }
 
     @Test
     fun `a change to any single field makes sessions unequal`() {
