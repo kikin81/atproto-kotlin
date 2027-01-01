@@ -646,12 +646,13 @@ class DpopAuthProvider(
         val tokenResponse = try {
             json.decodeFromString(TokenResponse.serializer(), response.body)
         } catch (_: SerializationException) {
+            if (refreshTransport.tracksRefreshOutcome) priorRefreshOutcomeUnknown = true
             throw OAuthRefreshFailedException("Invalid token response")
         }
         if (tokenResponse.sub != null && tokenResponse.sub != session.did) {
             throw OAuthAccountMismatchException("Refresh token subject does not match the linked account")
         }
-        signer.calibrateClockFromHeader(response.serverDate)
+        if (!response.replayed) signer.calibrateClockFromHeader(response.serverDate)
         response.dpopNonce?.takeIf { it.isNotBlank() }?.let { authServerNonce = it }
         // A successful response spent the previous token. Keep the replacement
         // before even reading the store: the identity check itself can fail.
@@ -669,7 +670,7 @@ class DpopAuthProvider(
             // different key.
             clientAuthKid = session.clientAuthKid
                 ?: response.clientAuthKid.takeIf { response.clientAuthMethod == CLIENT_AUTH_PRIVATE_KEY_JWT },
-            accessTokenExpiresAt = tokenResponse.expiresAt(),
+            accessTokenExpiresAt = if (response.replayed) null else tokenResponse.expiresAt(),
         )
         unsavedRotation = true
         return persistRotatedSession()
