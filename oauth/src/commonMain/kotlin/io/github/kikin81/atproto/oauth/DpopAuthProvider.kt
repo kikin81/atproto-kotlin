@@ -657,7 +657,7 @@ class DpopAuthProvider(
             if (refreshTransport.tracksRefreshOutcome) priorRefreshOutcomeUnknown = true
             throw OAuthRefreshFailedException("Invalid token response")
         }
-        if (tokenResponse.sub != null && tokenResponse.sub != session.did) {
+        if (session.did != null && tokenResponse.sub != null && tokenResponse.sub != session.did) {
             throw OAuthAccountMismatchException("Refresh token subject does not match the linked account")
         }
         if (!response.replayed) signer.calibrateClockFromHeader(response.serverDate)
