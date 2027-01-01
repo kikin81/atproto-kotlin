@@ -5,8 +5,12 @@ import io.github.kikin81.atproto.runtime.XrpcErrorListener
 import io.ktor.client.HttpClient
 import io.ktor.http.URLBuilder
 import io.ktor.http.parseQueryString
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -374,6 +378,15 @@ class AtOAuth(
             accessTokenExpiresAt = expiresAt,
         )
 
+        // The single-use code is spent. Finish the first save even if the callback
+        // is cancelled while waiting for the lock, then honour cancellation.
+        suspend fun saveInitialSession(session: OAuthSession) {
+            withContext(NonCancellable) {
+                sessionMutationMutex.withLock { sessionStore.save(session) }
+            }
+            currentCoroutineContext().ensureActive()
+        }
+
         when (pending.flowOrigin) {
             FlowOrigin.Login -> {
                 if (tokenResponse.sub != null && tokenResponse.sub != pending.metadata.did) {
@@ -383,7 +396,7 @@ class AtOAuth(
                 }
                 // Login already has fully resolved identity — one write is enough.
                 val login = buildSession(pending.metadata.did, pending.metadata.handle, pending.metadata.pdsUrl)
-                sessionMutationMutex.withLock { sessionStore.save(login) }
+                saveInitialSession(login)
             }
             FlowOrigin.Signup -> {
                 val signupDid = tokenResponse.sub
@@ -392,7 +405,7 @@ class AtOAuth(
                 // the process dies during the bounded backoff below, the session is
                 // recoverable (the consumer can re-resolve identity off the DID).
                 val signup = buildSession(did = signupDid, handle = null, pdsUrl = null)
-                sessionMutationMutex.withLock { sessionStore.save(signup) }
+                saveInitialSession(signup)
 
                 val hydrated = DiscoveryChain(httpClient, json).hydrateIdentityFromDid(signupDid)
                 sessionMutationMutex.withLock {

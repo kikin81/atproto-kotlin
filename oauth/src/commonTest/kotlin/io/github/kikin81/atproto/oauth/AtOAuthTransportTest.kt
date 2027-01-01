@@ -10,6 +10,7 @@ import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -258,6 +259,33 @@ class AtOAuthTransportTest {
         assertEquals("k1", revoke.clientAuthKid)
         assertEquals("rt_test", revoke.formParameters["token"])
         assertNull(sessionStore.session)
+    }
+
+    @Test
+    fun cancellationWhileWaitingToSaveCannotLoseExchangedTokens() = runTest {
+        for (signup in listOf(false, true)) {
+            val pending = InMemoryPendingAuthStore()
+            val store = InMemorySessionStore()
+            val transport = FakeTransport()
+            val oauth = oauth(transport, store, pending)
+            if (signup) oauth.beginSignup("auth.test", requirePromptCreateSupport = false) else oauth.beginLogin("alice.test")
+
+            // The fake exchange runs synchronously until the initial save waits for this lock.
+            val callback = sessionMutationMutex.withLock {
+                val job = async(start = CoroutineStart.UNDISPATCHED) { oauth.completeLogin(redirectFor(pending)) }
+                assertEquals(1, transport.of(TokenEndpointRequestKind.CodeExchange).size)
+                assertNull(store.session)
+                job.cancel()
+                job
+            }
+            callback.join()
+            assertTrue(callback.isCancelled)
+            val session = assertNotNull(store.session)
+            assertEquals("at_test", session.accessToken)
+            assertEquals("rt_test", session.refreshToken)
+            assertEquals("did:plc:testuser", session.did)
+            assertEquals(if (signup) null else "https://pds.test", session.pdsUrl)
+        }
     }
 
     @Test
